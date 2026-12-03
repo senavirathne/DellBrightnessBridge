@@ -28,7 +28,7 @@ struct ManualChangeFilterTests {
         #expect(filter.withoutManualChanges(0.5625, at: 1.01) == 0.5)
     }
 
-    // A drag of the Control Center slider on a MacBook Pro, from 0% to 54%. It ends in small steps.
+    // A drag of the brightness slider on a MacBook Pro, from 0% to 54%. It ends in small steps.
     @Test func holdsTheLevelThroughASliderDrag() {
         var filter = ManualChangeFilter()
         filter.record(0, at: 4.982)

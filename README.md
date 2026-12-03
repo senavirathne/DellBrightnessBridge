@@ -43,6 +43,7 @@ DellBrightnessBridge runs in the background and copies every brightness change f
 - **It uses Apple's own auto-brightness.** Your Dell changes when your MacBook does, so there's no second algorithm to tune.
 - **You won't see it.** No window, no menu bar icon, no Dock icon. It starts at login by itself.
 - **It's light.** It sleeps until the brightness changes, so it uses next to no CPU while idle.
+- **Your call on manual changes.** By default the Dell follows your brightness keys and slider too. One option keeps them on the MacBook alone.
 - **It's careful with your monitor.** It skips repeated values and limits how often it writes to the monitor's settings.
 - **No Dell software needed.** It talks to the monitor directly over DDC/CI, the standard channel for adjusting a monitor from a computer.
 - **One download for Intel and Apple silicon Macs**, running macOS 12 or later.
@@ -79,6 +80,18 @@ By default the Dell uses the same percentage as your MacBook. Screens differ, so
 ```
 
 Read each pair as `MacBook level:Dell %`, where the MacBook level goes from 0 to 1. This example gives the Dell 15% when the MacBook is at half brightness and 80% at full. Try a few until the two screens look alike; each run replaces the previous setting.
+
+## Keep your own changes on the MacBook
+
+By default the Dell follows every change, including the ones you make with the brightness keys or the slider. To have it follow only the automatic ones, install with `--ignore-manual`:
+
+```bash
+./install.sh --ignore-manual
+```
+
+Your changes then move only the MacBook, and the Dell keeps following automatic changes from its own level. Each run of the installer replaces the previous settings, so give all the options you want together, for example `./install.sh --curve 0:0,0.5:15,1:80 --ignore-manual`.
+
+It recognises your changes by their speed: manual changes jump in big steps, while automatic changes fade in small ones. A very slow slider drag can look automatic and reach the Dell.
 
 ## What you need
 

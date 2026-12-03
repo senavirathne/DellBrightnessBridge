@@ -2,7 +2,7 @@
 /// so the Dell can follow only the automatic ones.
 ///
 /// Measured on a MacBook Pro, auto-brightness never moved more than 1.5% between two
-/// notifications, even when they arrived out of order, while drags of the Control Center slider
+/// notifications, even when they arrived out of order, while drags of the brightness slider
 /// moved up to 32% and then settled in small steps. So a step of at least `step` starts a manual
 /// change, which lasts until `hold` seconds after its last such step. Small steps in the
 /// `lookBack` seconds before it, where a drag can start, count as manual too.
