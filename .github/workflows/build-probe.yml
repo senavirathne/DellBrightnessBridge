@@ -1,0 +1,32 @@
+name: Build probe
+
+on:
+  push:
+    paths:
+      - DellBrightnessProbe.swift
+      - .github/workflows/build-probe.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest  # Apple silicon
+    steps:
+      - uses: actions/checkout@v6
+
+      # The target keeps the binary runnable on macOS versions older than the runner's.
+      - name: Compile
+        run: |
+          swiftc --version
+          swiftc -O -target arm64-apple-macos12.0 DellBrightnessProbe.swift -o dellbrightness-probe
+
+      # Artifact uploads drop the execute bit; a tarball keeps it.
+      - name: Package
+        run: tar -czf dellbrightness-probe.tar.gz dellbrightness-probe
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dellbrightness-probe.tar.gz
+          archive: false
