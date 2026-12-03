@@ -5,9 +5,7 @@
     <key>Label</key>
     <string>com.local.dellbrightnessd</string>
     <key>ProgramArguments</key>
-    <array>
-        <string>/replaced/by/install.sh/dellbrightnessd</string>
-    </array>
+    <array/>
     <key>RunAtLoad</key>
     <true/>
     <key>KeepAlive</key>

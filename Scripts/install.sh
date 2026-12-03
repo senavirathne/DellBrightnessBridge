@@ -25,10 +25,9 @@ fi
 mkdir -p "$(dirname "$binary")" "$(dirname "$plist")"
 cp "$here/dellbrightnessd" "$binary"
 cp "$here/$label.plist" "$plist"
-plutil -replace ProgramArguments.0 -string "$binary" "$plist"
-index=1
-for option in "$@"; do
-    plutil -insert "ProgramArguments.$index" -string "$option" "$plist"
+index=0
+for argument in "$binary" "$@"; do
+    plutil -insert "ProgramArguments.$index" -string "$argument" "$plist"
     index=$((index + 1))
 done
 
