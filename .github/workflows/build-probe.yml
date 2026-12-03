@@ -16,11 +16,17 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      # The target keeps the binary runnable on macOS versions older than the runner's.
+      # Builds Apple silicon and Intel slices and joins them into one universal binary.
+      # The targets keep it runnable on macOS versions older than the runner's.
       - name: Compile
         run: |
           swiftc --version
-          swiftc -O -target arm64-apple-macos12.0 DellBrightnessProbe.swift -o dellbrightness-probe
+          for arch in arm64 x86_64; do
+            swiftc -O -target "$arch-apple-macos12.0" DellBrightnessProbe.swift -o "dellbrightness-probe-$arch"
+          done
+          lipo -create dellbrightness-probe-arm64 dellbrightness-probe-x86_64 -output dellbrightness-probe
+          lipo -info dellbrightness-probe
+          xcrun vtool -show-build dellbrightness-probe
 
       # Artifact uploads drop the execute bit; a tarball keeps it.
       - name: Package
