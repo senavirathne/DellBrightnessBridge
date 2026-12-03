@@ -12,13 +12,17 @@
 //       from a 250 ms poll, plus sleep, wake and display changes.
 //       Ctrl-C prints a summary for each phase.
 //
-// DisplayServices and IOAVService are private APIs, loaded with dlsym.
-// DDC packets and timings follow MonitorControl's Arm64DDC.swift.
+// DisplayServices and IOAVService (Apple silicon) are private APIs, loaded with dlsym.
+// Intel Macs reach DDC/CI through the graphics driver's public I2C interface.
+// DDC packets and timings follow MonitorControl's Arm64DDC.swift and IntelDDC.swift;
+// the Intel reply delay follows Lunar's DDC.c.
 
 import AppKit
 import CoreGraphics
 import Foundation
 import IOKit
+import IOKit.graphics
+import IOKit.i2c
 
 // MARK: - Private symbols
 
@@ -67,8 +71,11 @@ enum DisplayServices {
     }
 }
 
-// MARK: - DDC/CI over IOAVService (Apple silicon)
+// MARK: - DDC/CI
 
+#if arch(arm64)
+
+// Apple silicon: IOAVService on each external display port.
 struct DDCChannel {
     typealias CreateWithService = @convention(c) (UnsafeRawPointer?, io_service_t) -> UnsafeMutableRawPointer?
     typealias TransferI2C = @convention(c) (UnsafeMutableRawPointer, UInt32, UInt32, UnsafeMutableRawPointer, UInt32) -> IOReturn
@@ -104,14 +111,6 @@ struct DDCChannel {
             entry = IOIteratorNext(iterator)
         }
         return channels
-    }
-
-    /// The first external port that answers a brightness read.
-    static func firstAnswering() -> (channel: DDCChannel, current: UInt16, max: UInt16)? {
-        for channel in external() {
-            if let reading = channel.readBrightness() { return (channel, reading.current, reading.max) }
-        }
-        return nil
     }
 
     func readBrightness() -> (current: UInt16, max: UInt16)? {
@@ -154,6 +153,151 @@ struct DDCChannel {
     private var pointer: UnsafeMutableRawPointer { Unmanaged.passUnretained(service).toOpaque() }
 }
 
+#else
+
+// Intel: the graphics driver's I2C interface on the external display's framebuffer.
+final class DDCChannel {
+    // Lunar's DDC.c warns that too short a reply delay can panic some GPU drivers;
+    // 30 ms is the delay it gives AMD GPUs, the slowest to answer.
+    private static let replyDelay: UInt64 = 30_000_000  // nanoseconds
+    private static let luminance: UInt8 = 0x10          // VCP code for brightness
+
+    let port: Int
+    private let framebuffer: io_service_t
+    private let replyType: IOOptionBits
+
+    private init(port: Int, framebuffer: io_service_t, replyType: IOOptionBits) {
+        self.port = port
+        self.framebuffer = framebuffer
+        self.replyType = replyType
+    }
+
+    deinit { IOObjectRelease(framebuffer) }
+
+    /// One channel per external display, matched to its framebuffer by vendor, product and serial number.
+    static func external() -> [DDCChannel] {
+        guard let replyType = supportedReplyType() else { return [] }
+        let displays = onlineDisplays().filter { CGDisplayIsBuiltin($0) == 0 }
+        var iterator = io_iterator_t()
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOFramebuffer"), &iterator) == KERN_SUCCESS else { return [] }
+        defer { IOObjectRelease(iterator) }
+
+        var channels: [DDCChannel] = []
+        var framebuffer = IOIteratorNext(iterator)
+        while framebuffer != 0 {
+            let candidate = framebuffer
+            if displays.contains(where: { matches(candidate, $0) }) {
+                channels.append(DDCChannel(port: channels.count, framebuffer: candidate, replyType: replyType))
+            } else {
+                IOObjectRelease(candidate)
+            }
+            framebuffer = IOIteratorNext(iterator)
+        }
+        return channels
+    }
+
+    func readBrightness() -> (current: UInt16, max: UInt16)? {
+        let body: [UInt8] = [0x51, 0x82, 0x01, Self.luminance]
+        let request = body + [checksum(0x6E, body)]
+        for _ in 1...5 {
+            if let reply = send(request, replyBytes: 11),
+               checksum(0x50, reply.dropLast()) == reply[10], reply[2] == 0x02, reply[4] == Self.luminance {
+                return (current: UInt16(reply[8]) << 8 | UInt16(reply[9]), max: UInt16(reply[6]) << 8 | UInt16(reply[7]))
+            }
+            usleep(40_000)  // DDC/CI error recovery time
+        }
+        return nil
+    }
+
+    func writeBrightness(_ value: UInt16) -> Bool {
+        let body: [UInt8] = [0x51, 0x84, 0x03, Self.luminance, UInt8(value >> 8), UInt8(value & 0xFF)]
+        let packet = body + [checksum(0x6E, body)]
+        var accepted = false
+        for _ in 1...2 {  // sent twice, 10 ms apart, as MonitorControl does
+            usleep(10_000)
+            accepted = send(packet, replyBytes: 0) != nil
+        }
+        return accepted
+    }
+
+    /// Tries each I2C bus of the framebuffer until one accepts the request. Returns the reply bytes.
+    private func send(_ packet: [UInt8], replyBytes: Int) -> [UInt8]? {
+        var busCount: IOItemCount = 0
+        guard IOFBGetI2CInterfaceCount(framebuffer, &busCount) == KERN_SUCCESS else { return nil }
+        for bus in 0..<busCount {
+            var interface: io_service_t = 0
+            guard IOFBCopyI2CInterfaceForBus(framebuffer, IOOptionBits(bus), &interface) == KERN_SUCCESS else { continue }
+            defer { IOObjectRelease(interface) }
+            var handle: IOI2CConnectRef?
+            guard IOI2CInterfaceOpen(interface, 0, &handle) == KERN_SUCCESS, let connect = handle else { continue }
+            defer { IOI2CInterfaceClose(connect, 0) }
+
+            var outgoing = packet
+            var reply = [UInt8](repeating: 0, count: Swift.max(replyBytes, 1))
+            let accepted: Bool = outgoing.withUnsafeMutableBytes { sendBuffer in
+                reply.withUnsafeMutableBytes { replyBuffer -> Bool in
+                    var request = IOI2CRequest()
+                    request.sendAddress = 0x6E
+                    request.sendTransactionType = IOOptionBits(kIOI2CSimpleTransactionType)
+                    request.sendBuffer = vm_address_t(bitPattern: sendBuffer.baseAddress)
+                    request.sendBytes = UInt32(sendBuffer.count)
+                    if replyBytes > 0 {
+                        request.minReplyDelay = Self.replyDelay
+                        request.replyAddress = 0x6F
+                        request.replySubAddress = 0x51
+                        request.replyTransactionType = replyType
+                        request.replyBuffer = vm_address_t(bitPattern: replyBuffer.baseAddress)
+                        request.replyBytes = UInt32(replyBytes)
+                    } else {
+                        request.replyTransactionType = IOOptionBits(kIOI2CNoTransactionType)
+                    }
+                    return IOI2CSendRequest(connect, 0, &request) == KERN_SUCCESS && request.result == KERN_SUCCESS
+                }
+            }
+            if accepted { return replyBytes > 0 ? reply : [] }
+        }
+        return nil
+    }
+
+    private static func matches(_ framebuffer: io_service_t, _ display: CGDirectDisplayID) -> Bool {
+        let created = IODisplayCreateInfoDictionary(framebuffer, IOOptionBits(kIODisplayOnlyPreferredName))
+        guard let info = created?.takeRetainedValue() as NSDictionary? else { return false }
+        func number(_ key: String) -> UInt32 { (info[key] as? NSNumber)?.uint32Value ?? 0 }
+        return number(kDisplayVendorID) == CGDisplayVendorNumber(display)
+            && number(kDisplayProductID) == CGDisplayModelNumber(display)
+            && number(kDisplaySerialNumber) == CGDisplaySerialNumber(display)
+    }
+
+    /// Prefers the DDC/CI reply transaction when the driver offers it, as MonitorControl and Lunar do.
+    private static func supportedReplyType() -> IOOptionBits? {
+        var iterator = io_iterator_t()
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceNameMatching("IOFramebufferI2CInterface"), &iterator) == KERN_SUCCESS else { return nil }
+        defer { IOObjectRelease(iterator) }
+        var service = IOIteratorNext(iterator)
+        while service != 0 {
+            let property = IORegistryEntryCreateCFProperty(service, kIOI2CTransactionTypesKey as CFString, kCFAllocatorDefault, 0)
+            let types = (property?.takeRetainedValue() as? NSNumber)?.uint64Value ?? 0
+            IOObjectRelease(service)
+            if types & (1 << UInt64(kIOI2CDDCciReplyTransactionType)) != 0 { return IOOptionBits(kIOI2CDDCciReplyTransactionType) }
+            if types & (1 << UInt64(kIOI2CSimpleTransactionType)) != 0 { return IOOptionBits(kIOI2CSimpleTransactionType) }
+            service = IOIteratorNext(iterator)
+        }
+        return nil
+    }
+}
+
+#endif
+
+extension DDCChannel {
+    /// The first external display that answers a brightness read.
+    static func firstAnswering() -> (channel: DDCChannel, current: UInt16, max: UInt16)? {
+        for channel in external() {
+            if let reading = channel.readBrightness() { return (channel, reading.current, reading.max) }
+        }
+        return nil
+    }
+}
+
 func checksum<Bytes: Sequence>(_ seed: UInt8, _ bytes: Bytes) -> UInt8 where Bytes.Element == UInt8 {
     bytes.reduce(seed, ^)
 }
@@ -189,7 +333,7 @@ func runDDC(value argument: String?) {
     if ddpmRunning { print("note: DDPM is running and may talk to the monitor at the same time; quit it if results look flaky") }
 
     let channels = DDCChannel.external()
-    guard !channels.isEmpty else { fail("no external display port in IORegistry (this probe needs Apple silicon)") }
+    guard !channels.isEmpty else { fail("found no DDC channel to an external display") }
 
     var answering: (channel: DDCChannel, original: UInt16)?
     for channel in channels {
