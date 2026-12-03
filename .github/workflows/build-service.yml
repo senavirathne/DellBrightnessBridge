@@ -2,6 +2,7 @@ name: Build service
 
 on:
   push:
+    branches: ["**"]  # tags go through release.yml
     paths:
       - Package.swift
       - Sources/**
@@ -9,6 +10,7 @@ on:
       - Resources/**
       - Scripts/**
       - .github/workflows/build-service.yml
+  workflow_call:
   workflow_dispatch:
 
 permissions:

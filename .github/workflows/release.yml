@@ -1,0 +1,31 @@
+name: Release
+
+# Pushing a tag such as v0.1.0 publishes the tested DellBrightnessBridge.tar.gz from the
+# build workflow as a GitHub release. The README's download link points to the latest one.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-service.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: DellBrightnessBridge.tar.gz
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME" DellBrightnessBridge.tar.gz
+          --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
