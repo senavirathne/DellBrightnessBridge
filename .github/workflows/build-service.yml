@@ -1,0 +1,38 @@
+name: Build service
+
+on:
+  push:
+    paths:
+      - Package.swift
+      - Sources/**
+      - Tests/**
+      - .github/workflows/build-service.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest  # Apple silicon
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Test
+        run: swift test
+
+      # One binary for Apple silicon and Intel; Package.swift sets macOS 12 as the minimum.
+      - name: Build
+        run: |
+          swift build -c release --arch arm64 --arch x86_64
+          cp .build/apple/Products/Release/dellbrightnessd .
+          lipo -info dellbrightnessd
+
+      # Artifact uploads drop the execute bit; a tarball keeps it.
+      - name: Package
+        run: tar -czf dellbrightnessd.tar.gz dellbrightnessd
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dellbrightnessd.tar.gz
+          archive: false
