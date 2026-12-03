@@ -5,10 +5,12 @@ import Foundation
 enum BuiltInDisplay {
     private typealias GetBrightness = @convention(c) (CGDirectDisplayID, UnsafeMutablePointer<Float>) -> Int32
     private typealias Register = @convention(c) (CGDirectDisplayID, CGDirectDisplayID, CFNotificationCallback) -> Int32
+    private typealias Unregister = @convention(c) (CGDirectDisplayID, CGDirectDisplayID) -> Int32
 
     private static let path = "/System/Library/PrivateFrameworks/DisplayServices.framework/DisplayServices"
     private static let getBrightness = requiredSymbol(path, "DisplayServicesGetBrightness", as: GetBrightness.self)
     private static let register = requiredSymbol(path, "DisplayServicesRegisterForBrightnessChangeNotifications", as: Register.self)
+    private static let unregister = requiredSymbol(path, "DisplayServicesUnregisterForBrightnessChangeNotifications", as: Unregister.self)
 
     // Set before registering; DisplayServices calls it on its own thread.
     private static var onChange: (() -> Void)?
@@ -27,5 +29,9 @@ enum BuiltInDisplay {
     static func observe(_ display: CGDirectDisplayID, _ handler: @escaping () -> Void) -> Bool {
         onChange = handler
         return register(display, display, { _, _, _, _, _ in BuiltInDisplay.onChange?() }) == 0
+    }
+
+    static func stopObserving(_ display: CGDirectDisplayID) {
+        _ = unregister(display, display)
     }
 }

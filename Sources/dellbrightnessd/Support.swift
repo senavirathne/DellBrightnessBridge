@@ -3,10 +3,22 @@ import Foundation
 import os
 
 private let logger = Logger(subsystem: "com.local.dellbrightnessd", category: "sync")
+private let inTerminal = isatty(STDOUT_FILENO) != 0
 
-/// Logs to the unified log, and to standard output for runs in Terminal.
+/// Start, stop and error messages: kept in the unified log, and printed when run from Terminal.
 func note(_ message: String) {
+    logger.notice("\(message, privacy: .public)")
+    show(message)
+}
+
+/// Each brightness write: visible in `log stream --level info`, and printed when run from Terminal.
+func trace(_ message: String) {
     logger.info("\(message, privacy: .public)")
+    show(message)
+}
+
+private func show(_ message: String) {
+    guard inTerminal else { return }
     print("\(Date.now.formatted(date: .omitted, time: .standard))  \(message)")
 }
 

@@ -5,17 +5,24 @@ import Foundation
 /// Copies the built-in display's brightness to the Dell. All work runs on one serial queue,
 /// so slow DDC writes never hold up brightness notifications.
 final class Sync {
-    private let display: CGDirectDisplayID
     private let curve: BrightnessCurve
+    private var display: CGDirectDisplayID?
     private let queue = DispatchQueue(label: "com.local.dellbrightnessd.sync")
     private var planner = WritePlanner(interval: 0.25)
     private var dell: DDCChannel?
     private var retryScheduled = false
     private var failing = false
 
-    init(display: CGDirectDisplayID, curve: BrightnessCurve) {
-        self.display = display
+    init(curve: BrightnessCurve) {
         self.curve = curve
+    }
+
+    /// Follows this built-in display from now on; nil while the lid is closed.
+    func follow(_ display: CGDirectDisplayID?) {
+        queue.async {
+            self.display = display
+            self.refresh()
+        }
     }
 
     /// The built-in display's brightness may have changed. Safe to call from any thread.
@@ -34,7 +41,7 @@ final class Sync {
 
     // Notifications can arrive late and out of order, so the value comes from DisplayServices.
     private func refresh() {
-        guard let mac = BuiltInDisplay.brightness(display) else { return }
+        guard let current = display, let mac = BuiltInDisplay.brightness(current) else { return }
         perform(planner.target(curve.dellBrightness(forMac: mac), at: uptime()))
     }
 
@@ -67,7 +74,7 @@ final class Sync {
         }
         if failing { note("the Dell is answering again") }
         failing = false
-        note("Dell \(value)%")
+        trace("Dell \(value)%")
     }
 }
 
