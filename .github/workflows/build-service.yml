@@ -6,6 +6,8 @@ on:
       - Package.swift
       - Sources/**
       - Tests/**
+      - Resources/**
+      - Scripts/**
       - .github/workflows/build-service.yml
   workflow_dispatch:
 
@@ -28,11 +30,29 @@ jobs:
           cp .build/apple/Products/Release/dellbrightnessd .
           lipo -info dellbrightnessd
 
+      - name: Check options, plist and scripts
+        run: |
+          ./dellbrightnessd --check
+          ./dellbrightnessd --curve 0:0,0.5:20,1:100 --check
+          if ./dellbrightnessd --curve bad --check; then exit 1; fi
+          plutil -lint Resources/com.local.dellbrightnessd.plist
+          for script in Scripts/*.sh; do bash -n "$script"; done
+          # The same plutil edits install.sh makes, including an option that starts with --.
+          cp Resources/com.local.dellbrightnessd.plist agent.plist
+          plutil -replace ProgramArguments.0 -string "$HOME/.local/bin/dellbrightnessd" agent.plist
+          plutil -insert ProgramArguments.1 -string --curve agent.plist
+          plutil -insert ProgramArguments.2 -string 0:0,0.5:20,1:100 agent.plist
+          plutil -lint agent.plist
+          plutil -p agent.plist
+
       # Artifact uploads drop the execute bit; a tarball keeps it.
       - name: Package
-        run: tar -czf dellbrightnessd.tar.gz dellbrightnessd
+        run: |
+          mkdir DellBrightnessBridge
+          cp dellbrightnessd Resources/com.local.dellbrightnessd.plist Scripts/install.sh Scripts/uninstall.sh DellBrightnessBridge/
+          tar -czf DellBrightnessBridge.tar.gz DellBrightnessBridge
 
       - uses: actions/upload-artifact@v7
         with:
-          path: dellbrightnessd.tar.gz
+          path: DellBrightnessBridge.tar.gz
           archive: false
