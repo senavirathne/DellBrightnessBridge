@@ -6,6 +6,8 @@ on:
       - Package.swift
       - Sources/**
       - Tests/**
+      - Resources/**
+      - Scripts/**
       - .github/workflows/build-service.yml
   workflow_dispatch:
 
@@ -28,11 +30,48 @@ jobs:
           cp .build/apple/Products/Release/dellbrightnessd .
           lipo -info dellbrightnessd
 
-      # Artifact uploads drop the execute bit; a tarball keeps it.
+      - name: Check options
+        run: |
+          ./dellbrightnessd --check
+          ./dellbrightnessd --curve 0:0,0.5:20,1:100 --check
+          if ./dellbrightnessd --curve bad --check; then exit 1; fi
+
       - name: Package
-        run: tar -czf dellbrightnessd.tar.gz dellbrightnessd
+        run: |
+          mkdir DellBrightnessBridge
+          cp dellbrightnessd Resources/com.local.dellbrightnessd.plist Scripts/install.sh Scripts/uninstall.sh DellBrightnessBridge/
+
+      # Runs the packaged scripts against a temporary home and a stand-in launchctl that
+      # records its calls, since the runner has no logged-in graphical session.
+      - name: Test install and uninstall
+        run: |
+          mkdir -p fake/bin fake/home
+          cat > fake/bin/launchctl <<'EOF'
+          #!/bin/bash
+          echo "launchctl $*" >> "$HOME/launchctl.log"
+          [ "$1" != print ]
+          EOF
+          chmod +x fake/bin/launchctl
+          export HOME="$PWD/fake/home" PATH="$PWD/fake/bin:$PATH"
+          DellBrightnessBridge/install.sh --curve 0:0,0.5:20,1:100
+          plist="$HOME/Library/LaunchAgents/com.local.dellbrightnessd.plist"
+          plutil -lint "$plist"
+          python3 - "$plist" "$HOME" <<'EOF'
+          import plistlib, sys
+          arguments = plistlib.load(open(sys.argv[1], "rb"))["ProgramArguments"]
+          expected = [f"{sys.argv[2]}/.local/bin/dellbrightnessd", "--curve", "0:0,0.5:20,1:100"]
+          assert arguments == expected, arguments
+          EOF
+          grep -q "launchctl bootstrap gui/$(id -u) $plist" "$HOME/launchctl.log"
+          DellBrightnessBridge/uninstall.sh
+          test ! -e "$plist" && test ! -e "$HOME/.local/bin/dellbrightnessd"
+          cat "$HOME/launchctl.log"
+
+      # Artifact uploads drop the execute bit; a tarball keeps it.
+      - name: Archive
+        run: tar -czf DellBrightnessBridge.tar.gz DellBrightnessBridge
 
       - uses: actions/upload-artifact@v7
         with:
-          path: dellbrightnessd.tar.gz
+          path: DellBrightnessBridge.tar.gz
           archive: false
