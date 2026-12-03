@@ -6,6 +6,7 @@ let package = Package(
     platforms: [.macOS(.v12)],
     targets: [
         .target(name: "BrightnessCore"),
+        .executableTarget(name: "dellbrightnessd", dependencies: ["BrightnessCore"]),
         .testTarget(name: "BrightnessCoreTests", dependencies: ["BrightnessCore"]),
     ]
 )
