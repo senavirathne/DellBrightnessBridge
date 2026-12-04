@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470" role="img" aria-labelledby="title desc">
+  <title id="title">Installing with Terminal</title>
+  <desc id="desc">A Terminal window after pasting the five install lines. The last line says: Installed. dellbrightnessd is running now and will start at every login.</desc>
+  <defs>
+    <linearGradient id="screenBright" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFBEB"/><stop offset="1" stop-color="#FDE68A"/>
+    </linearGradient>
+    <linearGradient id="screenWhite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FEF3C7"/>
+    </linearGradient>
+    <linearGradient id="screenMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E9DDB8"/><stop offset="1" stop-color="#CBB98A"/>
+    </linearGradient>
+    <linearGradient id="screenDim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6B5D45"/><stop offset="1" stop-color="#4A4033"/>
+    </linearGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B1224"/><stop offset="1" stop-color="#1E293B"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0F172A" flood-opacity="0.16"/>
+    </filter>
+    
+  </defs>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif">
+    <rect x="40" y="30" width="1020" height="400" rx="12" fill="#fff" stroke="#D1D5DB" filter="url(#shadow)"/><path d="M40 68 V42 A12 12 0 0 1 52 30 H1048 A12 12 0 0 1 1060 42 V68Z" fill="#E9EBEF"/><path d="M40 68 H1060" stroke="#D1D5DB"/><circle cx="62" cy="49.0" r="6.5" fill="#FF5F57"/><circle cx="82" cy="49.0" r="6.5" fill="#FEBC2E"/><circle cx="102" cy="49.0" r="6.5" fill="#28C840"/><text x="550.0" y="54.0" font-size="14" font-weight="600" fill="#4B5563" text-anchor="middle">Terminal</text>
+    <text x="64" y="108" font-size="16" font-weight="400" fill="#64748B" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">you@MacBook ~ % </text><text x="217.6" y="108" font-size="16" font-weight="700" fill="#0F172A" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">cd ~/Downloads</text><text x="64" y="138" font-size="16" font-weight="700" fill="#0F172A" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">tar -xzf DellBrightnessBridge.tar.gz</text><text x="64" y="168" font-size="16" font-weight="700" fill="#0F172A" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">cd DellBrightnessBridge</text><text x="64" y="198" font-size="16" font-weight="700" fill="#0F172A" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">xattr -cr .</text><text x="64" y="228" font-size="16" font-weight="700" fill="#0F172A" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">./install.sh --ignore-manual</text><text x="64" y="258" font-size="16" font-weight="400" fill="#4B5563" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">curve 0:0,1:100</text><text x="64" y="288" font-size="16" font-weight="400" fill="#4B5563" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">manual changes ignored</text><rect x="56" y="297" width="707" height="30" rx="6" fill="#DCFCE7"/><text x="64" y="318" font-size="16" font-weight="700" fill="#15803D" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">Installed. dellbrightnessd is running now and will start at every login.</text><text x="64" y="348" font-size="16" font-weight="400" fill="#64748B" text-anchor="start" font-family="'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">you@MacBook DellBrightnessBridge % </text><rect x="402.0" y="332" width="10" height="20" fill="#0F172A" fill-opacity="0.75"/>
+    <rect x="660" y="86" width="370" height="96" rx="14" fill="#2563EB"/><path d="M660 126 L644 136 L660 146Z" fill="#2563EB"/><circle cx="690" cy="116" r="14" fill="#fff"/><text x="690" y="121.18" font-size="14.700000000000001" font-weight="700" fill="#2563EB" text-anchor="middle">1</text><text x="714" y="122" font-size="18" font-weight="700" fill="#fff" text-anchor="start">Paste the five lines,</text><text x="714" y="148" font-size="18" font-weight="700" fill="#fff" text-anchor="start">then press Return.</text><text x="714" y="170" font-size="15" font-weight="400" fill="#DBEAFE" text-anchor="start">Your Mac does the rest.</text>
+    <rect x="660" y="364" width="370" height="58" rx="14" fill="#16A34A"/><path d="M700 364 L712 350 L724 364Z" fill="#16A34A"/><circle cx="690" cy="393" r="14" fill="#fff"/><text x="690" y="398.18" font-size="14.700000000000001" font-weight="700" fill="#16A34A" text-anchor="middle">2</text><text x="714" y="400" font-size="18" font-weight="700" fill="#fff" text-anchor="start">See “Installed.”? You're done!</text>
+  </g>
+</svg>

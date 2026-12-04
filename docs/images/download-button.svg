@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="84" viewBox="0 0 340 84" role="img" aria-labelledby="title desc">
+  <title id="title">Download for Mac</title>
+  <desc id="desc">Download DellBrightnessBridge for Mac.</desc>
+  <defs>
+    <linearGradient id="screenBright" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFBEB"/><stop offset="1" stop-color="#FDE68A"/>
+    </linearGradient>
+    <linearGradient id="screenWhite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FEF3C7"/>
+    </linearGradient>
+    <linearGradient id="screenMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E9DDB8"/><stop offset="1" stop-color="#CBB98A"/>
+    </linearGradient>
+    <linearGradient id="screenDim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6B5D45"/><stop offset="1" stop-color="#4A4033"/>
+    </linearGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B1224"/><stop offset="1" stop-color="#1E293B"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0F172A" flood-opacity="0.16"/>
+    </filter>
+    <linearGradient id="buttonBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <filter id="buttonShadow" x="-10%" y="-20%" width="120%" height="160%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#1E3A8A" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif">
+    <rect x="10" y="8" width="320" height="64" rx="32" fill="url(#buttonBlue)" filter="url(#buttonShadow)"/>
+    <circle cx="52" cy="40" r="20" fill="#fff" fill-opacity="0.2"/>
+    <path d="M52 29 V46 M44.5 39 L52 46.5 L59.5 39 M43 52 H61" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="88" y="48.5" font-size="23" font-weight="700" fill="#fff" text-anchor="start">Download for Mac</text>
+  </g>
+</svg>
