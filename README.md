@@ -36,7 +36,7 @@ Your MacBook dims and brightens its screen as the light in the room changes. You
 
 ## The fix
 
-DellBrightnessBridge runs in the background and copies every brightness change from your MacBook to your Dell, including the changes macOS makes by itself from its light sensor.
+DellBrightnessBridge runs in the background and copies automatic brightness changes from your MacBook to your Dell. With the recommended installation, manual brightness changes stay on your MacBook, while macOS auto-brightness adjusts both displays.
 
 <p align="center">
   <img src="docs/images/day-night.svg" alt="Left: a sunny afternoon with both screens bright. Right: a late evening with both screens dimmed." width="100%">
@@ -47,7 +47,7 @@ DellBrightnessBridge runs in the background and copies every brightness change f
 - **It uses Apple's own auto-brightness.** Your Dell changes when your MacBook does, so there's no second algorithm to tune.
 - **You won't see it.** No window, no menu bar icon, no Dock icon. It starts at login by itself.
 - **It's light.** It sleeps until the brightness changes, so it uses next to no CPU while idle.
-- **Your call on manual changes.** By default the Dell follows your brightness keys and slider too. One option keeps them on the MacBook alone.
+- **Your call on manual changes.** The recommended setup keeps your brightness keys and slider changes on the MacBook alone. You can optionally synchronize manual changes too.
 - **It's careful with your monitor.** It skips repeated values and limits how often it writes to the monitor's settings.
 - **No Dell software needed.** It talks to the monitor directly over DDC/CI, the standard channel for adjusting a monitor from a computer.
 - **One download for Intel and Apple silicon Macs**, running macOS 12 or later.
@@ -77,33 +77,35 @@ DellBrightnessBridge runs in the background and copies every brightness change f
    xattr -cr .
    ```
 
-5. **Install.** Run the installer from the same folder.
+5. **Install.** Run the installer from the same folder with `--ignore-manual` to synchronize automatic brightness changes only.
 
    ```bash
-   ./install.sh
+   ./install.sh --ignore-manual
    ```
 
-Now press your MacBook's brightness keys and watch the Dell follow. macOS may show a "Background Items Added" notification: that's DellBrightnessBridge registering to start at login.
+Make sure automatic brightness is enabled on your MacBook, then change the ambient lighting and watch the Dell follow as macOS adjusts the built-in display. macOS may show a "Background Items Added" notification: that's DellBrightnessBridge registering to start at login.
 
 ## Make the Dell brighter or dimmer
 
 By default the Dell uses the same percentage as your MacBook. Screens differ, so yours may look brighter. To change that, run the installer again from the `DellBrightnessBridge` folder, with a curve:
 
 ```bash
-./install.sh --curve 0:0,0.5:15,1:80
+./install.sh --curve 0:0,0.5:15,1:80 --ignore-manual
 ```
 
 Read each pair as `MacBook level:Dell %`, where the MacBook level goes from 0 to 1. This example gives the Dell 15% when the MacBook is at half brightness and 80% at full. Try a few until the two screens look alike; each run replaces the previous setting.
 
 ## Keep your own changes on the MacBook
 
-By default the Dell follows every change, including the ones you make with the brightness keys or the slider. To have it follow only the automatic ones, install with `--ignore-manual`:
+The recommended installation uses `--ignore-manual`, so your brightness keys and slider changes stay on the MacBook, and the Dell keeps following automatic changes from its own level.
+
+If you prefer to synchronize both automatic and manual changes, run the installer without `--ignore-manual`:
 
 ```bash
-./install.sh --ignore-manual
+./install.sh
 ```
 
-Your changes then move only the MacBook, and the Dell keeps following automatic changes from its own level. Each run of the installer replaces the previous settings, so give all the options you want together, for example `./install.sh --curve 0:0,0.5:15,1:80 --ignore-manual`.
+To switch back to automatic-only synchronization, run `./install.sh --ignore-manual`. Each run of the installer replaces the previous settings, so give all the options you want together, for example `./install.sh --curve 0:0,0.5:15,1:80 --ignore-manual`.
 
 It recognises your changes by their speed: manual changes jump in big steps, while automatic changes fade in small ones. A very slow slider drag can look automatic and reach the Dell.
 
@@ -111,7 +113,7 @@ It recognises your changes by their speed: manual changes jump in big steps, whi
 
 - A MacBook with its lid open. Its light sensor and screen drive the brightness.
 - macOS 12 or later, on an Intel or Apple silicon Mac.
-- For automatic changes, **Automatically adjust brightness** turned on in System Settings → Displays (System Preferences on macOS 12). Changes you make with the brightness keys are followed either way.
+- For automatic changes, **Automatically adjust brightness** turned on in System Settings → Displays (System Preferences on macOS 12). Manual brightness changes are synchronized only if you install without `--ignore-manual`, subject to the detection behavior described above.
 - A Dell monitor with DDC/CI turned on. Tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro. Apple silicon support is built in but hasn't been tested on hardware yet, and other monitors that support DDC/CI may work but haven't been tested either.
 - A USB-C or DisplayPort cable straight to the Mac. DisplayLink docks and adapters don't pass DDC/CI, and neither does the HDMI port of M1-generation MacBook Pros.
 
@@ -130,13 +132,13 @@ No. If you keep it for other features, turn off its brightness schedule, automat
 The Dell keeps its last brightness. Open the lid and it follows again.
 
 **Can I change the MacBook's brightness without changing the Dell?**
-Yes. Install with `--ignore-manual`, as described in [Keep your own changes on the MacBook](#keep-your-own-changes-on-the-macbook).
+Yes. The recommended installation already uses `--ignore-manual`, as described in [Keep your own changes on the MacBook](#keep-your-own-changes-on-the-macbook).
 
 **How do I check it's running?**
 Run `launchctl print gui/$(id -u)/com.local.dellbrightnessd | grep state`. It should say `running`.
 
 **The Dell doesn't follow. What should I check?**
-That DDC/CI is on in the Dell's menu, that DDPM is closed, and that the cable goes straight to the Mac. Then run `./install.sh` again. The [troubleshooting table](ADVANCED.md#troubleshooting) lists more causes.
+That DDC/CI is on in the Dell's menu, that DDPM is closed, and that the cable goes straight to the Mac. Then run `./install.sh --ignore-manual` again (including any custom curve you previously configured). The [troubleshooting table](ADVANCED.md#troubleshooting) lists more causes.
 
 ## Uninstall
 
