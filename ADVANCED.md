@@ -8,17 +8,18 @@ How the tool works, what the hardware tests showed, the risks, the settings you 
 2. [Architecture](#architecture)
 3. [Event-driven, like corebrightnessd](#event-driven-like-corebrightnessd)
 4. [What the hardware tests showed](#what-the-hardware-tests-showed)
-5. [DDC/CI details](#ddcci-details)
-6. [Safety](#safety)
-7. [Install, check, stop and uninstall](#install-check-stop-and-uninstall)
-8. [Settings](#settings)
-9. [Build, test, fork and release](#build-test-fork-and-release)
-10. [The hardware probe](#the-hardware-probe)
-11. [Troubleshooting](#troubleshooting)
-12. [Dell Display and Peripheral Manager](#dell-display-and-peripheral-manager)
-13. [Alternatives considered](#alternatives-considered)
-14. [Limitations and ideas](#limitations-and-ideas)
-15. [Credits](#credits)
+5. [Telling manual changes apart](#telling-manual-changes-apart)
+6. [DDC/CI details](#ddcci-details)
+7. [Safety](#safety)
+8. [Install, check, stop and uninstall](#install-check-stop-and-uninstall)
+9. [Settings](#settings)
+10. [Build, test, fork and release](#build-test-fork-and-release)
+11. [The hardware probe](#the-hardware-probe)
+12. [Troubleshooting](#troubleshooting)
+13. [Dell Display and Peripheral Manager](#dell-display-and-peripheral-manager)
+14. [Alternatives considered](#alternatives-considered)
+15. [Limitations and ideas](#limitations-and-ideas)
+16. [Credits](#credits)
 
 ## Design principle
 
@@ -33,7 +34,8 @@ flowchart LR
     ALS["Ambient light sensor"] --> CB["corebrightnessd<br/>macOS auto-brightness"]
     CB --> DS["DisplayServices<br/>built-in brightness 0–1"]
     DS -->|change notification| D["dellbrightnessd"]
-    D --> C["BrightnessCurve<br/>MacBook 0–1 to Dell 0–100"]
+    D --> F["ManualChangeFilter<br/>with --ignore-manual:<br/>drops changes made by hand"]
+    F --> C["BrightnessCurve<br/>MacBook 0–1 to Dell 0–100"]
     C --> W["WritePlanner<br/>skip repeats, at most 4 writes/s"]
     W --> DDC["DDC/CI<br/>IOAVService on Apple silicon<br/>IOFramebuffer I2C on Intel"]
     DDC --> Dell["Dell monitor"]
@@ -43,6 +45,7 @@ flowchart LR
 |---|---|
 | `Sources/BrightnessCore/BrightnessCurve.swift` | Maps the MacBook's 0–1 brightness to the Dell's 0–100 through `mac:dell` points, and parses `--curve`. Pure and unit-tested. |
 | `Sources/BrightnessCore/WritePlanner.swift` | Decides when to write: never a value the Dell already shows, at most once per interval, and always the final value. Pure and unit-tested. |
+| `Sources/BrightnessCore/ManualChangeFilter.swift` | With `--ignore-manual`, tells changes made by hand from automatic ones and takes them out of the brightness the Dell follows. Pure and unit-tested. |
 | `Sources/dellbrightnessd/BuiltInDisplay.swift` | Reads the built-in display's brightness and registers for change notifications through the private DisplayServices framework, loaded with `dlopen` and `dlsym`. |
 | `Sources/dellbrightnessd/DDCChannel.swift` | Reads and writes the Dell's brightness over DDC/CI, with one implementation per processor type. |
 | `Sources/dellbrightnessd/Sync.swift` | Re-reads the MacBook's brightness on each notification, runs it through the curve and the planner, and writes on a serial background queue. |
@@ -52,21 +55,22 @@ flowchart LR
 | `Resources/com.local.dellbrightnessd.plist` | LaunchAgent template. |
 | `Scripts/install.sh`, `Scripts/uninstall.sh` | Install and remove the LaunchAgent. |
 | `DellBrightnessProbe.swift` | Stand-alone hardware probe used to validate the design. |
-| `Tests/BrightnessCoreTests/` | Swift Testing tests for the curve and the planner. |
+| `Tests/BrightnessCoreTests/` | Swift Testing tests for the curve, the planner and the filter. |
 
 ### One brightness change, step by step
 
-1. DisplayServices reports a change. The notification carries a value, but dellbrightnessd ignores it: after a wake, notifications arrived late and out of order.
-2. `Sync` reads the current brightness from DisplayServices on its serial queue.
-3. `BrightnessCurve` turns it into a Dell percentage.
-4. `WritePlanner` answers `skip` (the Dell already shows that value), `write`, or `retry(after:)` (a write happened less than 0.25 seconds ago; a one-shot timer writes the latest value when the interval ends).
-5. `DDCChannel` sets VCP code 0x10, brightness. If the write fails, the planner forgets the last value written and the Dell is looked up again on the next change.
+1. DisplayServices reports a change, with the new value. With `--ignore-manual`, `ManualChangeFilter` records that value to spot manual changes, and the next steps wait 0.1 seconds.
+2. `Sync` reads the current brightness from DisplayServices on its serial queue, rather than trusting the notification's value: after a wake, notifications arrived late and out of order.
+3. With `--ignore-manual`, `ManualChangeFilter` takes the manual changes out of that brightness.
+4. `BrightnessCurve` turns it into a Dell percentage.
+5. `WritePlanner` answers `skip` (the Dell already shows that value), `write`, or `retry(after:)` (a write happened less than 0.25 seconds ago; a one-shot timer writes the latest value when the interval ends).
+6. `DDCChannel` sets VCP code 0x10, brightness. If the write fails, the planner forgets the last value written and the Dell is looked up again on the next change.
 
 ## Event-driven, like corebrightnessd
 
 macOS's own `corebrightnessd` is a launchd job that stays loaded and sleeps until something happens; its plist sets `KeepAlive` and `ProcessType` Interactive. dellbrightnessd works the same way:
 
-- **No polling.** After registering for brightness and display-change callbacks, it sleeps in `RunLoop.main.run()`. The only timer is the one-shot retry, scheduled only during a fade.
+- **No polling.** After registering for brightness and display-change callbacks, it sleeps in `RunLoop.main.run()`. The only timers are one-shot and run only while the brightness changes: the write retry during a fade and, with `--ignore-manual`, the 0.1-second wait before each update.
 - **A port keeps the run loop waiting** while nothing else is registered, for example at login with the lid closed. Without it, `RunLoop.run()` would return and the process would exit.
 - **It waits instead of exiting.** With the lid closed there's no built-in display to follow, so it logs "waiting for the built-in display" and resumes when the display comes back. Exiting would make launchd restart it every 10 seconds.
 - **It's a per-user LaunchAgent**, not a system daemon, because DisplayServices and CoreGraphics need the logged-in user's graphical session.
@@ -81,7 +85,7 @@ The LaunchAgent's plist:
 | `LimitLoadToSessionType` | Aqua | Load only in a logged-in graphical session. |
 | `ProgramArguments` | binary path and options | Written by `install.sh`. |
 
-dellbrightnessd logs to the unified log under the subsystem `com.local.dellbrightnessd`. Status messages ("following the built-in display with curve …", "waiting for the built-in display", "the Dell is not answering over DDC/CI; retrying on the next change", and a warning if DDPM is running) use the default level. Each write ("Dell 48%") uses the info level. In Terminal it prints them too.
+dellbrightnessd logs to the unified log under the subsystem `com.local.dellbrightnessd`. Status messages ("following the built-in display with curve …", followed by ", ignoring manual changes" with `--ignore-manual`; "waiting for the built-in display"; "the Dell is not answering over DDC/CI; retrying on the next change", and a warning if DDPM is running) use the default level. Each write ("Dell 48%") uses the info level. In Terminal it prints them too.
 
 ## What the hardware tests showed
 
@@ -109,6 +113,26 @@ Other findings that shaped the design:
 - **After the 64-second sleep, brightness changes began about a second before macOS's wake notification arrived**, so the service doesn't wait for that notification.
 - **The Dell's brightness changed while nothing in this project was writing to it** (6 to 100, and 100 to 75 to 100 around a wake). DDPM is the likely cause; see [Dell Display and Peripheral Manager](#dell-display-and-peripheral-manager).
 - **dellbrightnessd itself was then run in Terminal** on the same Mac, and the Dell followed, with at most four writes a second.
+
+## Telling manual changes apart
+
+macOS doesn't say whether you or auto-brightness changed the brightness; every change arrives as the same notification. Two more probe runs on the same MacBook Pro measured how the two kinds differ:
+
+| Run | Notifications | Biggest jump between consecutive notifications | How the change unfolds |
+|---|---|---|---|
+| Automatic: a 3-second brightening and a 6-second dimming | 689 | 1.44%, inside bursts that arrived out of order; 99% of jumps were at most 0.82% | Hundreds of small steps over seconds |
+| Automatic: the earlier sleep and wake test | 1,662 | 0.71% | The same |
+| Manual: three drags of the brightness slider | 49 | 31.6% | Each drag made a jump of 7% or more within its first three notifications, then settled in steps as small as 0.2% for up to 0.21 seconds |
+
+So the size of the jump between consecutive notifications, read over a short window, tells the two apart almost at once. `ManualChangeFilter` applies three rules:
+
+- **A jump of 3% or more is manual.** That's twice the largest automatic jump measured, and below the first big jump of every drag.
+- **The small steps in the 0.1 seconds before it are manual too.** A drag can start slowly: the third one began with jumps of 0.3% and 2.4%, then jumped 12%, 54 ms after it started. Dell updates wait out the same 0.1 seconds, so those steps never reach the Dell.
+- **A manual change lasts until 0.5 seconds after its last big jump.** That covers the slider's small settling steps at the end.
+
+During a manual change the Dell holds its level. Afterwards it follows the MacBook's brightness minus the manual changes, so automatic changes move it up and down from where it is. That level stays within 0–100%: if automatic changes push past either end, the Dell stops there and responds as soon as they turn around. The filter starts again from the MacBook's level whenever dellbrightnessd starts, for example at login.
+
+Replayed through the filter, both automatic runs left the Dell matching the MacBook at every update, and the three slider drags left it where it was. The unit tests use parts of the same measurements. Installed with `--ignore-manual` on the same Mac, the running service then kept manual changes off the Dell.
 
 ## DDC/CI details
 
@@ -149,10 +173,10 @@ Install from the extracted `DellBrightnessBridge` folder:
 
 ```bash
 xattr -cr .
-./install.sh                               # or: ./install.sh --curve 0:0,0.5:15,1:80
+./install.sh                               # or: ./install.sh --curve 0:0,0.5:15,1:80 --ignore-manual
 ```
 
-`install.sh` validates the options with `dellbrightnessd --check`, stops a running copy, copies the binary to `~/.local/bin/dellbrightnessd`, writes `~/Library/LaunchAgents/com.local.dellbrightnessd.plist` with the options in `ProgramArguments`, and loads it with `launchctl bootstrap gui/<uid>`. Running it again replaces the previous install.
+`install.sh` validates the options with `dellbrightnessd --check`, which prints the settings, stops a running copy, copies the binary to `~/.local/bin/dellbrightnessd`, writes `~/Library/LaunchAgents/com.local.dellbrightnessd.plist` with the options in `ProgramArguments`, and loads it with `launchctl bootstrap gui/<uid>`. Running it again replaces the previous install, options included, so give every option you want each time.
 
 Check that it's running and idle:
 
@@ -197,6 +221,8 @@ To run it in the foreground while testing, stop the LaunchAgent first so the two
 
 The same percentage rarely looks the same on two panels: brightness percentages aren't linear in light output, and panels differ in maximum brightness. To tune the curve, set the MacBook to three levels (dim, middle and bright), adjust the Dell by hand until both screens look alike, and note each pair.
 
+`--ignore-manual` keeps the changes you make by hand on the MacBook: the Dell follows only automatic changes, as described in [Telling manual changes apart](#telling-manual-changes-apart). Without it, the Dell follows every change.
+
 ### In code
 
 | Setting | Where | Default |
@@ -206,12 +232,13 @@ The same percentage rarely looks the same on two panels: brightness percentages 
 | Intel reply delay | `replyDelay` in `Sources/dellbrightnessd/DDCChannel.swift` | 30 ms |
 | Write repeats | `send` (Apple silicon) and `writeBrightness` (Intel) in `DDCChannel.swift` | 2 sends, 10 ms apart |
 | Read attempts | `readBrightness` in `DDCChannel.swift` | 5 |
+| Manual change rules | `ManualChangeFilter.init` defaults in `Sources/BrightnessCore/ManualChangeFilter.swift`; the filter is created in `Service.swift` | A jump of 3%, a 0.5 s hold, a 0.1 s look-back |
 | Which monitor | `DDCChannel.firstAnswering()` | The first external display that answers |
 | launchd behaviour | `Resources/com.local.dellbrightnessd.plist` | See the plist table above |
 | Label and install paths | `Scripts/install.sh`, `Scripts/uninstall.sh`, and the plist's `Label` and file name | `com.local.dellbrightnessd`, `~/.local/bin` |
 | Log subsystem | `Logger` in `Sources/dellbrightnessd/Support.swift` | `com.local.dellbrightnessd` |
 
-A shorter write interval makes fades smoother but writes to the monitor more often. If you change the label, change it in all four places.
+A shorter write interval makes fades smoother but writes to the monitor more often. A lower manual threshold catches gentler manual changes but risks treating fast automatic ones as manual; keep it above the largest automatic jump your Mac shows in the probe's `watch` log. If you change the label, change it in all four places.
 
 ## Build, test, fork and release
 
@@ -281,6 +308,7 @@ For each phase, the summary's verdict is `callback kept up`, `callback missed N`
 | The log says "waiting for the built-in display" | The lid is closed. It resumes when you open it. |
 | The Dell changes brightness by itself | Another app is writing too, most likely DDPM. |
 | It doesn't start at login | On macOS 13 or later, open System Settings → General → Login Items and turn on its entry under "Allow in the Background". |
+| With `--ignore-manual`, a change you made still reaches the Dell | A slow drag of the slider moves in small steps, like an automatic fade. Drag faster. |
 | The probe says "no external display port in IORegistry" on an Intel Mac | An old probe build without the Intel path. Current builds pick the path for your processor. |
 
 ## Dell Display and Peripheral Manager
@@ -306,9 +334,10 @@ DDPM was the first plan for setting the monitor's brightness, with commands such
 
 - **The lid has to be open.** With the lid closed the sensor is covered and the built-in display is off, so there's nothing to follow. A time-of-day schedule would be the alternative.
 - **One external display.** It writes to the first external display that answers.
-- **Not yet tested on hardware:** closing and reopening the lid while it runs as a LaunchAgent, starting at login, and the Apple silicon DDC path.
+- **Not yet tested on hardware:** closing and reopening the lid while it runs as a LaunchAgent, starting at login, and the Apple silicon DDC path. The brightness keys haven't been measured with `--ignore-manual` either: they move in sixteenths, 6.25%, which the 3% rule catches if each press arrives as one jump.
+- **Manual changes are recognised by speed.** A slow slider drag looks automatic and reaches the Dell. If you change the brightness during an automatic fade, the part of that fade until 0.5 seconds after your change counts as manual too. The held level resets when dellbrightnessd restarts.
 - **Matching light output instead of percentages:** this needs each panel's brightness in nits, as Lunar's Sync Mode uses. A curve tuned by eye gets close.
-- **Learning from manual changes:** KDE Plasma adds a point to its auto-brightness curve whenever you change the brightness by hand. The same could be done when you adjust the Dell.
+- **Learning from manual changes to the Dell:** KDE Plasma adds a point to its auto-brightness curve whenever you change the brightness by hand. The same could be done when you adjust the Dell.
 - **Smoother fades:** the MacBook fades in 60–100 steps a second and the Dell gets four. More writes look smoother but wear the monitor's memory faster.
 
 ## Credits

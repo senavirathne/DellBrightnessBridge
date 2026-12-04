@@ -48,3 +48,8 @@ func onlineDisplays() -> [CGDirectDisplayID] {
 func checksum<Bytes: Sequence>(_ seed: UInt8, _ bytes: Bytes) -> UInt8 where Bytes.Element == UInt8 {
     bytes.reduce(seed, ^)
 }
+
+/// Seconds on a clock that keeps counting while the Mac sleeps.
+func monotonicSeconds() -> Double {
+    Double(clock_gettime_nsec_np(CLOCK_MONOTONIC)) / 1_000_000_000
+}

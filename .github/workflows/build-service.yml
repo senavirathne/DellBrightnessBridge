@@ -36,6 +36,7 @@ jobs:
         run: |
           ./dellbrightnessd --check
           ./dellbrightnessd --curve 0:0,0.5:20,1:100 --check
+          ./dellbrightnessd --curve 0:0,0.5:20,1:100 --ignore-manual --check | grep -qx "manual changes ignored"
           if ./dellbrightnessd --curve bad --check; then exit 1; fi
 
       - name: Package
@@ -55,13 +56,13 @@ jobs:
           EOF
           chmod +x fake/bin/launchctl
           export HOME="$PWD/fake/home" PATH="$PWD/fake/bin:$PATH"
-          DellBrightnessBridge/install.sh --curve 0:0,0.5:20,1:100
+          DellBrightnessBridge/install.sh --curve 0:0,0.5:20,1:100 --ignore-manual
           plist="$HOME/Library/LaunchAgents/com.local.dellbrightnessd.plist"
           plutil -lint "$plist"
           python3 - "$plist" "$HOME" <<'EOF'
           import plistlib, sys
           arguments = plistlib.load(open(sys.argv[1], "rb"))["ProgramArguments"]
-          expected = [f"{sys.argv[2]}/.local/bin/dellbrightnessd", "--curve", "0:0,0.5:20,1:100"]
+          expected = [f"{sys.argv[2]}/.local/bin/dellbrightnessd", "--curve", "0:0,0.5:20,1:100", "--ignore-manual"]
           assert arguments == expected, arguments
           EOF
           grep -q "launchctl bootstrap gui/$(id -u) $plist" "$HOME/launchctl.log"

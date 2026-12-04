@@ -6,6 +6,7 @@ import Foundation
 /// so slow DDC writes never hold up brightness notifications.
 final class Sync {
     private let curve: BrightnessCurve
+    private var filter: ManualChangeFilter?  // nil: manual changes reach the Dell too
     private var display: CGDirectDisplayID?
     private let queue = DispatchQueue(label: "com.local.dellbrightnessd.sync")
     private var planner = WritePlanner(interval: 0.25)
@@ -13,8 +14,9 @@ final class Sync {
     private var retryScheduled = false
     private var failing = false
 
-    init(curve: BrightnessCurve) {
+    init(curve: BrightnessCurve, filter: ManualChangeFilter?) {
         self.curve = curve
+        self.filter = filter
     }
 
     /// Follows this built-in display from now on; nil while the lid is closed.
@@ -25,9 +27,16 @@ final class Sync {
         }
     }
 
-    /// The built-in display's brightness may have changed. Safe to call from any thread.
-    func builtInChanged() {
-        queue.async { self.refresh() }
+    /// The built-in display's brightness changed to `value`, as its notification says.
+    /// Safe to call from any thread.
+    func builtInChanged(to value: Double?, at time: Double) {
+        queue.async {
+            guard let lookBack = self.filter?.lookBack else { return self.refresh() }
+            if let value { self.filter?.record(value, at: time) }
+            // Waits out the look-back, so the small steps that can start a manual change
+            // never reach the Dell.
+            self.queue.asyncAfter(deadline: .now() + lookBack) { self.refresh() }
+        }
     }
 
     /// A display was added or removed: find the Dell again and rewrite its brightness.
@@ -39,10 +48,12 @@ final class Sync {
         }
     }
 
-    // Notifications can arrive late and out of order, so the value comes from DisplayServices.
+    // Notifications can arrive late and out of order, so the value to follow comes from DisplayServices.
     private func refresh() {
-        guard let current = display, let mac = BuiltInDisplay.brightness(current) else { return }
-        perform(planner.target(curve.dellBrightness(forMac: mac), at: uptime()))
+        guard let current = display, let brightness = BuiltInDisplay.brightness(current) else { return }
+        let now = monotonicSeconds()
+        let mac = filter?.withoutManualChanges(brightness, at: now) ?? brightness
+        perform(planner.target(curve.dellBrightness(forMac: mac), at: now))
     }
 
     private func perform(_ action: WritePlanner.Action) {
@@ -56,7 +67,7 @@ final class Sync {
             retryScheduled = true
             queue.asyncAfter(deadline: .now() + delay) {
                 self.retryScheduled = false
-                self.perform(self.planner.next(at: uptime()))
+                self.perform(self.planner.next(at: monotonicSeconds()))
             }
         }
     }
@@ -76,9 +87,4 @@ final class Sync {
         failing = false
         trace("Dell \(value)%")
     }
-}
-
-/// Seconds since boot, not counting sleep.
-private func uptime() -> Double {
-    Double(DispatchTime.now().uptimeNanoseconds) / 1_000_000_000
 }

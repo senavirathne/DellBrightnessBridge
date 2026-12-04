@@ -6,12 +6,14 @@ import Foundation
 /// and passes display changes on to Sync. Runs on the main thread.
 final class Service {
     private let curve: BrightnessCurve
+    private let ignoreManual: Bool
     private let sync: Sync
     private var followed: CGDirectDisplayID?
 
-    init(curve: BrightnessCurve) {
+    init(curve: BrightnessCurve, ignoreManual: Bool) {
         self.curve = curve
-        self.sync = Sync(curve: curve)
+        self.ignoreManual = ignoreManual
+        self.sync = Sync(curve: curve, filter: ignoreManual ? ManualChangeFilter() : nil)
     }
 
     func start() {
@@ -39,9 +41,9 @@ final class Service {
             return
         }
         let sync = self.sync
-        guard BuiltInDisplay.observe(display, { sync.builtInChanged() }) else {
+        guard BuiltInDisplay.observe(display, { value in sync.builtInChanged(to: value, at: monotonicSeconds()) }) else {
             fail("could not register for brightness notifications")
         }
-        note("following the built-in display with curve \(curve)")
+        note("following the built-in display with curve \(curve)" + (ignoreManual ? ", ignoring manual changes" : ""))
     }
 }

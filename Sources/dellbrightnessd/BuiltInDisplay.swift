@@ -13,7 +13,7 @@ enum BuiltInDisplay {
     private static let unregister = requiredSymbol(path, "DisplayServicesUnregisterForBrightnessChangeNotifications", as: Unregister.self)
 
     // Set before registering; DisplayServices calls it on its own thread.
-    private static var onChange: (() -> Void)?
+    private static var onChange: ((Double?) -> Void)?
 
     static func online() -> CGDirectDisplayID? {
         onlineDisplays().first { CGDisplayIsBuiltin($0) != 0 }
@@ -25,10 +25,13 @@ enum BuiltInDisplay {
         return getBrightness(display, &value) == 0 ? Double(value) : nil
     }
 
-    /// Calls `handler` on every brightness change, including each step of a fade.
-    static func observe(_ display: CGDirectDisplayID, _ handler: @escaping () -> Void) -> Bool {
+    /// Calls `handler` on every brightness change, including each step of a fade, with the
+    /// brightness the notification carries.
+    static func observe(_ display: CGDirectDisplayID, _ handler: @escaping (Double?) -> Void) -> Bool {
         onChange = handler
-        return register(display, display, { _, _, _, _, _ in BuiltInDisplay.onChange?() }) == 0
+        return register(display, display, { _, _, _, _, userInfo in
+            BuiltInDisplay.onChange?((userInfo as NSDictionary?)?["value"] as? Double)
+        }) == 0
     }
 
     static func stopObserving(_ display: CGDirectDisplayID) {
