@@ -10,10 +10,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/latest"><img src="https://img.shields.io/badge/Download%20for-macOS-2563eb?style=for-the-badge&amp;logo=apple&amp;logoColor=white" alt="Download for macOS"></a>
+  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="https://img.shields.io/badge/Download%20for%20macOS-v1.0.0-2563eb?style=for-the-badge&amp;logo=apple&amp;logoColor=white" alt="Download for macOS v1.0.0"></a>
 </p>
 
 <p align="center">
+  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/latest">Latest release</a>
+  &nbsp;·&nbsp;
   <a href="#install-in-3-steps">Install</a>
   &nbsp;·&nbsp;
   <a href="ADVANCED.md">How it works</a>
@@ -59,7 +61,7 @@ DellBrightnessBridge runs in the background and copies every brightness change f
 
 ## Install in 3 steps
 
-1. **Download** `DellBrightnessBridge.tar.gz` from the [latest release](https://github.com/senavirathne/DellBrightnessBridge/releases/latest).
+1. **Download** [DellBrightnessBridge.tar.gz (v1.0.0)](https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz), or download from the [latest release](https://github.com/senavirathne/DellBrightnessBridge/releases/latest).
 2. **Prepare the monitor.** Turn on DDC/CI in the Dell's on-screen menu. If Dell Display and Peripheral Manager (DDPM) is running, quit it.
 3. **Install.** Open Terminal and paste:
 
