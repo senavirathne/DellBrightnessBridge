@@ -14,12 +14,13 @@ How the tool works, what the hardware tests showed, the risks, the settings you 
 8. [Install, check, stop and uninstall](#install-check-stop-and-uninstall)
 9. [Settings](#settings)
 10. [Build, test, fork and release](#build-test-fork-and-release)
-11. [The hardware probe](#the-hardware-probe)
-12. [Troubleshooting](#troubleshooting)
-13. [Dell Display and Peripheral Manager](#dell-display-and-peripheral-manager)
-14. [Alternatives considered](#alternatives-considered)
-15. [Limitations and ideas](#limitations-and-ideas)
-16. [Credits](#credits)
+11. [Share and promote](#share-and-promote)
+12. [The hardware probe](#the-hardware-probe)
+13. [Troubleshooting](#troubleshooting)
+14. [Dell Display and Peripheral Manager](#dell-display-and-peripheral-manager)
+15. [Alternatives considered](#alternatives-considered)
+16. [Limitations and ideas](#limitations-and-ideas)
+17. [Credits](#credits)
 
 ## Design principle
 
@@ -274,16 +275,31 @@ The workflows pack files into `.tar.gz` because artifact uploads drop the execut
 2. Open your fork's **Actions** tab and enable workflows.
 3. Make your changes and push them. `build-service.yml` tests and builds them.
 4. Download `DellBrightnessBridge.tar.gz` from the **Artifacts** section of the run, and install it as usual.
-5. Change `senavirathne` in the README's links to your GitHub name, so its download link points to your releases.
+5. Change `senavirathne` in the README's links to your GitHub name, so its download links point to your releases.
+
+The README pictures in `docs/images/` are SVG text files, so you can change their wording in any text editor. `social-preview.png` is a 1280 × 640 export of `hero.svg`; export it again after you change the hero.
 
 ### Publish a release
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
-`release.yml` publishes the build, and the README's download link (`releases/latest/download/DellBrightnessBridge.tar.gz`) then points to it.
+`release.yml` publishes the build. The README links to a specific version, so replace the old version number in `README.md` afterwards: both download buttons, step 1 of the install and the line under the top button. Searching for the old number finds them all.
+
+## Share and promote
+
+The README works as the product page: the problem and fix first, pictures of each step, a download button at the top and bottom, honest limits and answers to common questions. To help people find it:
+
+- **Social preview:** upload `docs/images/social-preview.png` under **Settings → General → Social preview**. Chat apps and social sites show it when someone shares the repository link.
+- **About box:** keep the description short and benefit-led, and add topics such as `macos`, `dell`, `monitor`, `brightness`, `auto-brightness`, `ddc-ci` and `macbook` so people find it in GitHub search.
+- **Release notes:** lead with what users get, keep "what's new" to a few bullets, add a picture and link the download.
+- **Show it working:** a short video of both screens dimming together when you cover the light sensor explains the tool faster than any text.
+- **Where to share:** Mac and monitor communities such as r/macapps and r/Dell, Mac forums, Product Hunt and AlternativeTo. Follow each community's rules on self-promotion.
+- **Grow the tested list:** ask people with Apple silicon Macs or other monitors to report results in Issues, and add confirmed setups to the README.
+- **Stay honest:** say what has been tested, don't imply that Dell or Apple endorses it, and keep the safety notes visible.
+- **Measure:** check **Insights → Traffic** and each release's download counts to see what works.
 
 ## The hardware probe
 
