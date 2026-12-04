@@ -10,8 +10,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/latest"><b>Download for macOS</b></a>
-  &nbsp;·&nbsp;
+  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/latest"><img src="https://img.shields.io/badge/Download%20for-macOS-2563eb?style=for-the-badge&amp;logo=apple&amp;logoColor=white" alt="Download for macOS"></a>
+</p>
+
+<p align="center">
   <a href="#install-in-3-steps">Install</a>
   &nbsp;·&nbsp;
   <a href="ADVANCED.md">How it works</a>
