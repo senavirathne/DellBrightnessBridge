@@ -16,7 +16,7 @@
 <p align="center">
   <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/latest">Latest release</a>
   &nbsp;·&nbsp;
-  <a href="#install-in-3-steps">Install</a>
+  <a href="#install-in-5-steps">Install</a>
   &nbsp;·&nbsp;
   <a href="ADVANCED.md">How it works</a>
 </p>
@@ -59,17 +59,27 @@ DellBrightnessBridge runs in the background and copies every brightness change f
   <img src="docs/images/how-it-works.svg" alt="Four steps: the room changes, macOS adjusts the MacBook, the bridge converts the level, the Dell follows over DDC/CI" width="100%">
 </p>
 
-## Install in 3 steps
+## Install in 5 steps
 
 1. **Download** [DellBrightnessBridge.tar.gz (v1.0.0)](https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz), or download from the [latest release](https://github.com/senavirathne/DellBrightnessBridge/releases/latest).
 2. **Prepare the monitor.** Turn on DDC/CI in the Dell's on-screen menu. If Dell Display and Peripheral Manager (DDPM) is running, quit it.
-3. **Install.** Open Terminal and paste:
+3. **Extract the download.** Open Terminal and run the following commands. Skip this step if your browser has already unpacked the archive.
 
    ```bash
    cd ~/Downloads
-   tar -xzf DellBrightnessBridge.tar.gz   # skip if your browser already unpacked it
-   cd DellBrightnessBridge
-   xattr -cr .                            # lets macOS run files downloaded from the web
+   tar -xzf DellBrightnessBridge.tar.gz
+   ```
+
+4. **Prepare the downloaded files.** Open the extracted folder in Terminal and clear the extended attributes, including the quarantine attribute macOS may attach to downloaded files. Only do this if you trust the downloaded release.
+
+   ```bash
+   cd ~/Downloads/DellBrightnessBridge
+   xattr -cr .
+   ```
+
+5. **Install.** Run the installer from the same folder.
+
+   ```bash
    ./install.sh
    ```
 
