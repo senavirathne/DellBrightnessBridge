@@ -115,6 +115,9 @@ No. If you keep it for other features, turn off its brightness schedule, automat
 **What happens when I close the lid?**
 The Dell keeps its last brightness. Open the lid and it follows again.
 
+**Can I change the MacBook's brightness without changing the Dell?**
+Yes. Install with `--ignore-manual`, as described in [Keep your own changes on the MacBook](#keep-your-own-changes-on-the-macbook).
+
 **How do I check it's running?**
 Run `launchctl print gui/$(id -u)/com.local.dellbrightnessd | grep state`. It should say `running`.
 

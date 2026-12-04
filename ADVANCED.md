@@ -132,7 +132,7 @@ So the size of the jump between consecutive notifications, read over a short win
 
 During a manual change the Dell holds its level. Afterwards it follows the MacBook's brightness minus the manual changes, so automatic changes move it up and down from where it is. That level stays within 0–100%: if automatic changes push past either end, the Dell stops there and responds as soon as they turn around. The filter starts again from the MacBook's level whenever dellbrightnessd starts, for example at login.
 
-Replayed through the filter, both automatic runs left the Dell matching the MacBook at every update, and the three slider drags left it where it was. The unit tests use parts of the same measurements.
+Replayed through the filter, both automatic runs left the Dell matching the MacBook at every update, and the three slider drags left it where it was. The unit tests use parts of the same measurements. Installed with `--ignore-manual` on the same Mac, the running service then kept manual changes off the Dell.
 
 ## DDC/CI details
 
@@ -334,7 +334,7 @@ DDPM was the first plan for setting the monitor's brightness, with commands such
 
 - **The lid has to be open.** With the lid closed the sensor is covered and the built-in display is off, so there's nothing to follow. A time-of-day schedule would be the alternative.
 - **One external display.** It writes to the first external display that answers.
-- **Not yet tested on hardware:** closing and reopening the lid while it runs as a LaunchAgent, starting at login, the Apple silicon DDC path, and `--ignore-manual` in the running service. The brightness keys haven't been measured either: they move in sixteenths, 6.25%, which the 3% rule catches if each press arrives as one jump.
+- **Not yet tested on hardware:** closing and reopening the lid while it runs as a LaunchAgent, starting at login, and the Apple silicon DDC path. The brightness keys haven't been measured with `--ignore-manual` either: they move in sixteenths, 6.25%, which the 3% rule catches if each press arrives as one jump.
 - **Manual changes are recognised by speed.** A slow slider drag looks automatic and reaches the Dell. If you change the brightness during an automatic fade, the part of that fade until 0.5 seconds after your change counts as manual too. The held level resets when dellbrightnessd restarts.
 - **Matching light output instead of percentages:** this needs each panel's brightness in nits, as Lunar's Sync Mode uses. A curve tuned by eye gets close.
 - **Learning from manual changes to the Dell:** KDE Plasma adds a point to its auto-brightness curve whenever you change the brightness by hand. The same could be done when you adjust the Dell.
