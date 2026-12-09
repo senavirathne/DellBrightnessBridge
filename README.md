@@ -11,14 +11,16 @@
 
 <p align="center">
   <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="docs/images/download-button.svg" alt="Download DellBrightnessBridge for Mac" width="300"></a>
+  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.1.0/DellBrightnessBridge-Windows.zip"><img src="docs/images/download-button-windows.svg" alt="Download DellBrightnessBridge for Windows" width="350"></a>
 </p>
 
 <p align="center">
-  <sub>Free · Version 1.0.0 · macOS 12 or later · Intel and Apple silicon · <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/latest">All releases</a></sub>
+  <sub>Free · Version 1.0.0 · macOS 12 or later · Intel and Apple silicon · <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/latest">All releases</a></sub><br>
+  <sub>Windows version 1.1.0 · Windows 10 or 11, 64-bit · new and not yet tested on a real device · <a href="WINDOWS.md">Windows install steps</a></sub>
 </p>
 
 <p align="center">
-  <a href="#install-in-5-steps">Install</a> · <a href="#questions">Questions</a> · <a href="#need-help">Need help?</a>
+  <a href="#install-in-5-steps">Install</a> · <a href="WINDOWS.md">Windows</a> · <a href="#questions">Questions</a> · <a href="#need-help">Need help?</a>
 </p>
 
 ## Sound familiar?
@@ -83,7 +85,7 @@ It does one job, so it stays small.
 - A **Dell monitor** connected **straight to the Mac** with a USB-C or DisplayPort cable. Docks and adapters that use DisplayLink don't work, and neither does the HDMI port on M1-generation MacBook Pros.
 
 > [!NOTE]
-> Tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro. Apple silicon support is built in but not yet tested on hardware, and other monitors with DDC/CI may work too. Tried another setup? [Tell us how it went](https://github.com/senavirathne/DellBrightnessBridge/issues).
+> Tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro only. Apple silicon Macs and the [Windows version](WINDOWS.md) are supported in the code but not yet tested on real devices. iMacs and other monitors with DDC/CI may work too, but haven't been tested. Tried another setup? [Tell us how it went](https://github.com/senavirathne/DellBrightnessBridge/issues).
 
 ## Install in 5 steps
 
@@ -222,9 +224,9 @@ The Dell keeps its last brightness. Open the lid and it follows again.
 </details>
 
 <details>
-<summary><b>Does it work with my monitor or my Apple silicon Mac?</b></summary>
+<summary><b>Does it work with my monitor, my Apple silicon Mac or Windows?</b></summary>
 
-It has been tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro. Apple silicon support is built in but not yet tested on hardware, and other monitors with DDC/CI may work. If you try one, please [share how it went](https://github.com/senavirathne/DellBrightnessBridge/issues).
+It has been tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro only. Apple silicon support and the [Windows version](WINDOWS.md) are built in but not yet tested on real devices. iMacs and other monitors with DDC/CI may work too. If you try one, please [share how it went](https://github.com/senavirathne/DellBrightnessBridge/issues).
 
 </details>
 
@@ -303,6 +305,11 @@ rm ~/Library/LaunchAgents/com.local.dellbrightnessd.plist ~/.local/bin/dellbrigh
 
 <p align="center">
   <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="docs/images/download-button.svg" alt="Download DellBrightnessBridge for Mac" width="300"></a>
+  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.1.0/DellBrightnessBridge-Windows.zip"><img src="docs/images/download-button-windows.svg" alt="Download DellBrightnessBridge for Windows" width="350"></a>
+</p>
+
+<p align="center">
+  <sub>The Windows version is new and not yet tested on a real device: see the <a href="WINDOWS.md">Windows page</a> before installing.</sub>
 </p>
 
 <p align="center">
@@ -314,8 +321,8 @@ rm ~/Library/LaunchAgents/com.local.dellbrightnessd.plist ~/.local/bin/dellbrigh
 
 <p align="center">
   <sub>Curious how it's built, or want to change it? See the <a href="ADVANCED.md">advanced guide</a>.<br>
-  Open source under the <a href="LICENSE">MIT License</a> (<a href="THIRD_PARTY_NOTICES.md">third-party notices</a>). DellBrightnessBridge is not affiliated with Dell or Apple.<br>
-  Dell, UltraSharp, Apple, MacBook and macOS are trademarks of their owners.</sub>
+  Open source under the <a href="LICENSE">MIT License</a> (<a href="THIRD_PARTY_NOTICES.md">third-party notices</a>). DellBrightnessBridge is not affiliated with Dell, Apple or Microsoft.<br>
+  Dell, UltraSharp, Apple, MacBook, macOS and Windows are trademarks of their owners.</sub>
 </p>
 
 <p align="center"><b>Your Dell, in step with your MacBook.</b></p>

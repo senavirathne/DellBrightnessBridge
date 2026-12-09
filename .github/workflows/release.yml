@@ -1,7 +1,8 @@
 name: Release
 
-# Pushing a tag such as v0.1.0 publishes the tested DellBrightnessBridge.tar.gz from the
-# build workflow as a GitHub release. The README's download link points to the latest one.
+# Pushing a tag such as v0.1.0 publishes the tested DellBrightnessBridge.tar.gz (macOS) and
+# DellBrightnessBridge-Windows.zip from the build workflows as a GitHub release. The README and
+# WINDOWS.md download links point to a specific version.
 on:
   push:
     tags: ["v*"]
@@ -13,8 +14,11 @@ jobs:
   build:
     uses: ./.github/workflows/build-service.yml
 
+  build-windows:
+    uses: ./.github/workflows/build-windows.yml
+
   publish:
-    needs: build
+    needs: [build, build-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -23,9 +27,13 @@ jobs:
         with:
           name: DellBrightnessBridge.tar.gz
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: DellBrightnessBridge-Windows.zip
+
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          gh release create "$GITHUB_REF_NAME" DellBrightnessBridge.tar.gz
+          gh release create "$GITHUB_REF_NAME" DellBrightnessBridge.tar.gz DellBrightnessBridge-Windows.zip
           --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="520" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+  <title id="title">Brightness presets</title>
+  <desc id="desc">Chart of three settings. Same as your laptop: the Dell matches the laptop's percentage. Dimmer Dell: never above 80 percent. Never fully dark: at least 5 percent, with finer steps when dim.</desc>
+  <defs>
+    <linearGradient id="screenBright" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFBEB"/><stop offset="1" stop-color="#FDE68A"/>
+    </linearGradient>
+    <linearGradient id="screenWhite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FEF3C7"/>
+    </linearGradient>
+    <linearGradient id="screenMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E9DDB8"/><stop offset="1" stop-color="#CBB98A"/>
+    </linearGradient>
+    <linearGradient id="screenDim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6B5D45"/><stop offset="1" stop-color="#4A4033"/>
+    </linearGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B1224"/><stop offset="1" stop-color="#1E293B"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0F172A" flood-opacity="0.16"/>
+    </filter>
+    
+  </defs>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif">
+    <rect x="1" y="1" width="1098" height="518" rx="22" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+    <text x="40" y="56" font-size="24" font-weight="700" fill="#0F172A" text-anchor="start">Pick how bright your Dell should be</text>
+    <path d="M120.0 100 V430" stroke="#E2E8F0" stroke-width="1.5"/><path d="M120 430.0 H640" stroke="#E2E8F0" stroke-width="1.5"/><text x="120.0" y="456" font-size="14" font-weight="500" fill="#64748B" text-anchor="middle">0%</text><text x="108" y="435.0" font-size="14" font-weight="500" fill="#64748B" text-anchor="end">0%</text><path d="M250.0 100 V430" stroke="#E2E8F0" stroke-width="1.5"/><path d="M120 347.5 H640" stroke="#E2E8F0" stroke-width="1.5"/><text x="250.0" y="456" font-size="14" font-weight="500" fill="#64748B" text-anchor="middle">25%</text><text x="108" y="352.5" font-size="14" font-weight="500" fill="#64748B" text-anchor="end">25%</text><path d="M380.0 100 V430" stroke="#E2E8F0" stroke-width="1.5"/><path d="M120 265.0 H640" stroke="#E2E8F0" stroke-width="1.5"/><text x="380.0" y="456" font-size="14" font-weight="500" fill="#64748B" text-anchor="middle">50%</text><text x="108" y="270.0" font-size="14" font-weight="500" fill="#64748B" text-anchor="end">50%</text><path d="M510.0 100 V430" stroke="#E2E8F0" stroke-width="1.5"/><path d="M120 182.5 H640" stroke="#E2E8F0" stroke-width="1.5"/><text x="510.0" y="456" font-size="14" font-weight="500" fill="#64748B" text-anchor="middle">75%</text><text x="108" y="187.5" font-size="14" font-weight="500" fill="#64748B" text-anchor="end">75%</text><path d="M640.0 100 V430" stroke="#E2E8F0" stroke-width="1.5"/><path d="M120 100.0 H640" stroke="#E2E8F0" stroke-width="1.5"/><text x="640.0" y="456" font-size="14" font-weight="500" fill="#64748B" text-anchor="middle">100%</text><text x="108" y="105.0" font-size="14" font-weight="500" fill="#64748B" text-anchor="end">100%</text><path d="M120 100 V430 H640" fill="none" stroke="#94A3B8" stroke-width="2"/>
+    <path d="M120.0 430.0 L640.0 100.0" fill="none" stroke="#2563EB" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="120.0" cy="430.0" r="6.5" fill="#fff" stroke="#2563EB" stroke-width="3.5"/><circle cx="640.0" cy="100.0" r="6.5" fill="#fff" stroke="#2563EB" stroke-width="3.5"/><path d="M120.0 430.0 L380.0 380.5 L640.0 166.0" fill="none" stroke="#F59E0B" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="120.0" cy="430.0" r="6.5" fill="#fff" stroke="#F59E0B" stroke-width="3.5"/><circle cx="380.0" cy="380.5" r="6.5" fill="#fff" stroke="#F59E0B" stroke-width="3.5"/><circle cx="640.0" cy="166.0" r="6.5" fill="#fff" stroke="#F59E0B" stroke-width="3.5"/><path d="M120.0 413.5 L276.0 397.0 L432.0 298.0 L640.0 100.0" fill="none" stroke="#16A34A" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="120.0" cy="413.5" r="6.5" fill="#fff" stroke="#16A34A" stroke-width="3.5"/><circle cx="276.0" cy="397.0" r="6.5" fill="#fff" stroke="#16A34A" stroke-width="3.5"/><circle cx="432.0" cy="298.0" r="6.5" fill="#fff" stroke="#16A34A" stroke-width="3.5"/><circle cx="640.0" cy="100.0" r="6.5" fill="#fff" stroke="#16A34A" stroke-width="3.5"/>
+    <text x="380.0" y="492" font-size="16" font-weight="600" fill="#475569" text-anchor="middle">Your laptop's brightness</text><text x="36" y="265.0" font-size="16" font-weight="600" fill="#475569" text-anchor="middle" transform="rotate(-90 36 265.0)">Your Dell's brightness</text>
+    <rect x="700" y="116" width="360" height="78" rx="14" fill="#fff" stroke="#E2E8F0" stroke-width="1.5"/><path d="M722 154 H770" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/><circle cx="746" cy="154" r="6.5" fill="#fff" stroke="#2563EB" stroke-width="3.5"/><text x="790" y="150" font-size="19" font-weight="700" fill="#0F172A" text-anchor="start">Same as your laptop</text><text x="790" y="175" font-size="15" font-weight="400" fill="#475569" text-anchor="start">The default</text><rect x="700" y="212" width="360" height="78" rx="14" fill="#fff" stroke="#E2E8F0" stroke-width="1.5"/><path d="M722 250 H770" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/><circle cx="746" cy="250" r="6.5" fill="#fff" stroke="#F59E0B" stroke-width="3.5"/><text x="790" y="246" font-size="19" font-weight="700" fill="#0F172A" text-anchor="start">Dimmer Dell</text><text x="790" y="271" font-size="15" font-weight="400" fill="#475569" text-anchor="start">Never above 80%</text><rect x="700" y="308" width="360" height="78" rx="14" fill="#fff" stroke="#E2E8F0" stroke-width="1.5"/><path d="M722 346 H770" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/><circle cx="746" cy="346" r="6.5" fill="#fff" stroke="#16A34A" stroke-width="3.5"/><text x="790" y="342" font-size="19" font-weight="700" fill="#0F172A" text-anchor="start">Never fully dark</text><text x="790" y="367" font-size="15" font-weight="400" fill="#475569" text-anchor="start">Finer steps when dim</text>
+  </g>
+</svg>
