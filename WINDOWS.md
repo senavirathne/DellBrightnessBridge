@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/hero-windows.svg" alt="DellBrightnessBridge for Windows, a preview: the lightweight way to make your Dell monitor follow your Windows laptop's automatic brightness" width="100%">
+  <img src="docs/images/hero-windows.svg" alt="DellBrightnessBridge for Windows, beta: the lightweight way to make your Dell monitor follow your Windows laptop's automatic brightness" width="100%">
 </p>
 
 <h3 align="center">Your Dell follows your laptop's auto-brightness. That's all it does.</h3>
@@ -10,15 +10,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.1.0/DellBrightnessBridge-Windows.zip"><img src="docs/images/download-button-windows.svg" alt="Download DellBrightnessBridge for Windows" width="350"></a>
+  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.1.0-beta.1/DellBrightnessBridge-Windows.zip"><img src="docs/images/download-button-windows.svg" alt="Download the DellBrightnessBridge beta for Windows" width="366"></a>
 </p>
 
 <p align="center">
-  <sub>Free · Version 1.1.0 · Windows 10 or 11, 64-bit · <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/latest">All releases</a> · <a href="README.md">On a Mac?</a></sub>
+  <sub>Free · Beta 1.1.0-beta.1 · Windows 10 or 11, 64-bit · <a href="https://github.com/senavirathne/DellBrightnessBridge/releases">All releases</a> · <a href="README.md">On a Mac?</a></sub>
 </p>
 
 > [!WARNING]
-> **Not yet tested on a real device.** The Windows version is new. It builds and passes its tests on Windows, but nobody has run it on a laptop with a light sensor and a Dell monitor yet. If you try it, please [tell us how it went](https://github.com/senavirathne/DellBrightnessBridge/issues).
+> **This is a beta, not yet tested on a real device.** The Windows version builds and passes its tests on Windows, but nobody has run it on a laptop with a light sensor and a Dell monitor yet. If you try it, please [tell us how it went](https://github.com/senavirathne/DellBrightnessBridge/issues).
 
 <p align="center">
   <a href="#install-in-5-steps">Install</a> · <a href="#questions">Questions</a> · <a href="#need-help">Need help?</a>
@@ -66,7 +66,7 @@ It does one job, so it stays small.
 - A **Dell monitor** connected **straight to the laptop** with a USB-C, DisplayPort or HDMI cable. Docks and adapters that use DisplayLink may not pass the monitor's control channel through.
 
 > [!NOTE]
-> Not yet tested on a real device. Other monitors with DDC/CI may work too. Tried it? [Tell us how it went](https://github.com/senavirathne/DellBrightnessBridge/issues).
+> This beta hasn't been tested on a real device yet. Other monitors with DDC/CI may work too. Tried it? [Tell us how it went](https://github.com/senavirathne/DellBrightnessBridge/issues).
 
 ## Install in 5 steps
 
@@ -74,7 +74,7 @@ It takes about three minutes. One step uses PowerShell, but you only copy and pa
 
 ### 1. Download
 
-**[Download DellBrightnessBridge for Windows (version 1.1.0)](https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.1.0/DellBrightnessBridge-Windows.zip)**. It's free. Your PC saves **DellBrightnessBridge-Windows.zip** in your **Downloads** folder.
+**[Download the DellBrightnessBridge beta for Windows (1.1.0-beta.1)](https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.1.0-beta.1/DellBrightnessBridge-Windows.zip)**. It's free. Your PC saves **DellBrightnessBridge-Windows.zip** in your **Downloads** folder.
 
 ### 2. Check your Dell's settings
 
@@ -204,7 +204,7 @@ The Dell keeps its last brightness. Open the lid and it follows again.
 <details>
 <summary><b>Does it work with my laptop and monitor?</b></summary>
 
-It hasn't been tested on a real Windows device yet. It's built for 64-bit Windows 10 and 11 laptops with a light sensor, and monitors with DDC/CI. If you try it, please [share how it went](https://github.com/senavirathne/DellBrightnessBridge/issues).
+It's a beta: it hasn't been tested on a real Windows device yet. It's built for 64-bit Windows 10 and 11 laptops with a light sensor, and monitors with DDC/CI. If you try it, please [share how it went](https://github.com/senavirathne/DellBrightnessBridge/issues).
 
 </details>
 
@@ -286,12 +286,12 @@ Remove-Item $env:LOCALAPPDATA\Programs\DellBrightnessBridge -Recurse
 <h2 align="center">Stop reaching for the monitor buttons</h2>
 
 <p align="center">
-  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.1.0/DellBrightnessBridge-Windows.zip"><img src="docs/images/download-button-windows.svg" alt="Download DellBrightnessBridge for Windows" width="350"></a>
+  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.1.0-beta.1/DellBrightnessBridge-Windows.zip"><img src="docs/images/download-button-windows.svg" alt="Download the DellBrightnessBridge beta for Windows" width="366"></a>
 </p>
 
 <p align="center">
   Free, about 180 KB, and gone with one paste if it's not for you.<br>
-  Not yet tested on a real device: if you try it, <a href="https://github.com/senavirathne/DellBrightnessBridge/issues">tell us how it went</a>.
+  A beta, not yet tested on a real device: if you try it, <a href="https://github.com/senavirathne/DellBrightnessBridge/issues">tell us how it went</a>.
 </p>
 
 ---

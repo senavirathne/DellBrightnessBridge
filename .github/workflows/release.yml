@@ -1,8 +1,9 @@
 name: Release
 
 # Pushing a tag such as v0.1.0 publishes the tested DellBrightnessBridge.tar.gz (macOS) and
-# DellBrightnessBridge-Windows.zip from the build workflows as a GitHub release. The README and
-# WINDOWS.md download links point to a specific version.
+# DellBrightnessBridge-Windows.zip from the build workflows as a GitHub release. A tag with a
+# hyphen, such as v1.1.0-beta.1, publishes a pre-release, which GitHub's latest-release link
+# skips. The README and WINDOWS.md download links point to a specific version.
 on:
   push:
     tags: ["v*"]
@@ -34,6 +35,7 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ contains(github.ref_name, '-') && '--prerelease' || '' }}
         run: >-
           gh release create "$GITHUB_REF_NAME" DellBrightnessBridge.tar.gz DellBrightnessBridge-Windows.zip
-          --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+          --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes $PRERELEASE
