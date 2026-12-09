@@ -266,7 +266,7 @@ Docker can't build or run this tool: Docker on a Mac runs Linux containers, whic
 |---|---|---|
 | `build-service.yml` | Branch pushes that touch the service, and `release.yml` | `swift test`; a universal release build; option checks; a run of `install.sh` and `uninstall.sh` against a temporary home folder and a stand-in `launchctl`; and an upload of `DellBrightnessBridge.tar.gz` |
 | `build-windows.yml` | Branch pushes that touch `windows/`, and `release.yml` | `cargo test`; a release build; a run of `install.ps1` and `uninstall.ps1` against a temporary `LOCALAPPDATA`; and an upload of `DellBrightnessBridge-Windows.zip` |
-| `release.yml` | Tags starting with `v` | Runs `build-service.yml` and `build-windows.yml`, then publishes `DellBrightnessBridge.tar.gz` and `DellBrightnessBridge-Windows.zip` as a GitHub release |
+| `release.yml` | Tags starting with `v` | Runs `build-service.yml` and `build-windows.yml`, then publishes `DellBrightnessBridge.tar.gz` and `DellBrightnessBridge-Windows.zip` as a GitHub release, or as a pre-release for a tag with a hyphen |
 | `build-probe.yml` | Pushes that touch the probe | Compiles the probe for both processor types and uploads it |
 
 The workflows pack files into `.tar.gz` because artifact uploads drop the execute permission. The stand-in `launchctl` test is there because it caught a real bug: `plutil -replace` on an array index inserts instead of replacing, which would have left a stray argument and a restart loop. The template plist now ships an empty `ProgramArguments`, and `install.sh` inserts the binary path and options.
@@ -288,7 +288,7 @@ git tag v1.0.1
 git push origin v1.0.1
 ```
 
-`release.yml` publishes both builds. `README.md` and `WINDOWS.md` link to specific versions, so afterwards replace the old version number for each program that changed: the download buttons at the top and bottom, step 1 of the install and the lines under the top buttons. Searching for the old number finds them all. Then check the size and line-count claims against the new release: search for `KB`, `lines of Swift` and `lines of Rust` in both pages, this guide and the hero pictures in `docs/images/`.
+`release.yml` publishes both builds. A tag with a hyphen, such as `v1.1.0-beta.1`, becomes a pre-release, which GitHub's latest-release link skips: use one for a build not yet tested on real devices. `README.md` and `WINDOWS.md` link to specific versions, so afterwards replace the old version number for each program that changed: the download buttons at the top and bottom, step 1 of the install and the lines under the top buttons. Searching for the old number finds them all. Then check the size and line-count claims against the new release: search for `KB`, `lines of Swift` and `lines of Rust` in both pages, this guide and the hero pictures in `docs/images/`.
 
 ## Share and promote
 
@@ -361,7 +361,7 @@ DDPM was the first plan for setting the monitor's brightness, with commands such
 
 ## Windows
 
-The Windows version lives in `windows/`. It's a preview: it builds, its tests pass and its scripts run on GitHub's Windows runners, but it hasn't run on a real laptop with a light sensor and a Dell monitor yet. [WINDOWS.md](WINDOWS.md) is its user guide.
+The Windows version lives in `windows/`. It's a beta: it builds, its tests pass and its scripts run on GitHub's Windows runners, but it hasn't run on a real laptop with a light sensor and a Dell monitor yet. [WINDOWS.md](WINDOWS.md) is its user guide.
 
 | | macOS | Windows |
 |---|---|---|

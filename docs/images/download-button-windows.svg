@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="397" height="84" viewBox="0 0 397 84" role="img" aria-labelledby="title desc">
-  <title id="title">Download for Windows</title>
-  <desc id="desc">Download DellBrightnessBridge for Windows.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="415" height="84" viewBox="0 0 415 84" role="img" aria-labelledby="title desc">
+  <title id="title">Download Windows beta</title>
+  <desc id="desc">Download the DellBrightnessBridge beta for Windows.</desc>
   <defs>
     <linearGradient id="screenBright" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFFBEB"/><stop offset="1" stop-color="#FDE68A"/>
@@ -28,9 +28,9 @@
     </filter>
   </defs>
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif">
-    <rect x="10" y="8" width="377" height="64" rx="32" fill="url(#buttonBlue)" filter="url(#buttonShadow)"/>
+    <rect x="10" y="8" width="395" height="64" rx="32" fill="url(#buttonBlue)" filter="url(#buttonShadow)"/>
     <circle cx="52" cy="40" r="20" fill="#fff" fill-opacity="0.2"/>
     <path d="M52 29 V46 M44.5 39 L52 46.5 L59.5 39 M43 52 H61" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="88" y="48.5" font-size="23" font-weight="700" fill="#fff" text-anchor="start">Download for Windows</text>
+    <text x="88" y="48.5" font-size="23" font-weight="700" fill="#fff" text-anchor="start">Download Windows beta</text>
   </g>
 </svg>
