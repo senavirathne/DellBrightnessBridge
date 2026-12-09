@@ -751,7 +751,7 @@ xattr -cr .
       <div class="prose">
         <details>
           <summary>Is it safe?</summary>
-          <p>It runs as your own user: no admin password, no system extension and no change to macOS security settings. It only reads and sets the monitor's brightness. As with any app that controls a monitor this way, on Intel Macs a faulty graphics driver could in rare cases restart the Mac; DellBrightnessBridge waits between requests to prevent that, and nothing would be permanently harmed. The <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/ADVANCED.md#safety">advanced guide</a> has the details.</p>
+          <p>It runs as your own user: no admin password, no system extension and no change to macOS security settings. It only reads and sets the monitor's brightness. As with any app that controls a monitor this way, on Intel Macs a faulty graphics driver could in rare cases restart the Mac; DellBrightnessBridge waits between requests to prevent that, and nothing would be permanently harmed.</p>
         </details>
         <details>
           <summary>Will it slow down my Mac?</summary>
@@ -771,7 +771,7 @@ xattr -cr .
         </details>
         <details>
           <summary>How is it different from apps like MonitorControl or Lunar?</summary>
-          <p>Those are menu bar apps with many display controls, and both can sync brightness too. Choose one of them if you want those controls. Choose DellBrightnessBridge if you want only this one job, with as little as possible on your Mac: no interface and nothing to configure. The <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/ADVANCED.md#alternatives-considered">advanced guide</a> compares the options.</p>
+          <p>Those are menu bar apps with many display controls, and both can sync brightness too. Choose one of them if you want those controls. Choose DellBrightnessBridge if you want only this one job, with as little as possible on your Mac: no interface and nothing to configure.</p>
         </details>
         <details>
           <summary>How do I check that it's running?</summary>
@@ -834,7 +834,6 @@ rm ~/Library/LaunchAgents/com.local.dellbrightnessd.plist ~/.local/bin/dellbrigh
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>Curious how it's built, or want to change it? See the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/ADVANCED.md">advanced guide</a>.</p>
       <p>Open source under the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/LICENSE">MIT License</a> (<a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/THIRD_PARTY_NOTICES.md">third-party notices</a>). DellBrightnessBridge is not affiliated with Dell or Apple. Dell, UltraSharp, Apple, MacBook and macOS are trademarks of their owners.</p>
       <p class="sign-off">Your Dell, in step with your MacBook.</p>
     </div>
