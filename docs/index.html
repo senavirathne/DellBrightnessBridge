@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DellBrightnessBridge: your Dell follows your MacBook's auto-brightness</title>
   <meta name="description" content="A lightweight macOS background service that makes your Dell monitor follow your MacBook's automatic brightness. About 100 KB, no window or menu bar icon, nothing to configure. Free and open source.">
+  <meta name="theme-color" content="#0B1224">
   <link rel="canonical" href="https://senavirathne.github.io/DellBrightnessBridge/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
@@ -17,7 +18,11 @@
   <meta property="og:image:alt" content="A MacBook and a Dell monitor at the same brightness. The Dell follows the MacBook automatically.">
   <meta name="twitter:card" content="summary_large_image">
   <style>
-    /* Colours and fonts come from the pictures in images/, so the page and pictures match. */
+    /*
+      Colours come from the pictures in images/.
+      Navy is the evening room, amber is light (screens, glow, sun), blue is for actions,
+      green is for reassurance. Amber appears only where there is light, so the eye goes there first.
+    */
     :root {
       --ink: #0F172A;
       --text: #334155;
@@ -27,8 +32,12 @@
       --link: #1D4ED8;
       --focus: #2563EB;
       --amber: #F59E0B;
+      --glow: #FBBF24;
       --night: #0B1224;
       --night-end: #1A2848;
+      --on-night: #CBD5E1;
+      --on-night-muted: #94A3B8;
+      --ok: #4ADE80;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Helvetica Neue", Arial, sans-serif;
       --mono: "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
       --wide: 70rem;
@@ -46,7 +55,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    h1, h2, h3, p, ul, ol, pre { margin: 0; }
+    h1, h2, h3, p, ul, ol, pre, figure { margin: 0; }
     h1, h2, h3, strong, summary { color: var(--ink); }
     h1, h2 { font-weight: 700; text-wrap: balance; }
     p, li { text-wrap: pretty; }
@@ -63,51 +72,226 @@
     ul { list-style-type: disc; }
     li + li { margin-top: .5rem; }
 
-    [id] { scroll-margin-top: 1.5rem; }
+    [id] { scroll-margin-top: 5rem; }
     .nowrap { white-space: nowrap; }
     .wrap { width: min(100% - 3rem, var(--wide)); margin-inline: auto; }
 
-    /* Header */
-    .site-header { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-block: 1.5rem; }
-    .wordmark { color: var(--ink); font-weight: 700; text-decoration: none; }
-    .site-header nav { display: flex; gap: 1.75rem; font-size: 1rem; }
-    .site-header nav a { color: var(--text); text-decoration: none; }
-    .site-header nav a:hover { color: var(--ink); text-decoration: underline; }
+    .icon-sheet { display: none; }
+    .icon {
+      flex: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
 
-    /* Hero */
-    .hero { padding-top: clamp(2.5rem, 7vw, 5.5rem); }
-    .hero h1 { max-width: 14em; font-size: clamp(2.25rem, 1rem + 4.5vw, 3.75rem); line-height: 1.05; letter-spacing: -.03em; }
-    .lead { max-width: var(--measure); margin-top: 1.5rem; color: #475569; font-size: 1.3125rem; line-height: 1.5; }
-    .download { display: inline-block; border-radius: 999px; }
+    /* Download buttons: the README's button picture, lifted on hover */
+    .download { display: inline-block; border-radius: 999px; transition: transform .2s ease; }
     .download img { display: block; }
-    /* The button picture leaves room for its shadow; this lines the button up with the text. */
-    .hero .download { margin: 2.25rem 0 0 -9px; }
-    .meta { margin-top: .75rem; color: var(--muted); font-size: .875rem; }
-    .wide { display: block; width: 100%; grid-column: 1 / -1; }
-    .hero .wide { margin-top: clamp(3rem, 6vw, 4.5rem); }
+    .download:hover { transform: translateY(-2px); }
 
-    /* Sections: heading on the left, text on the right, pictures across both. */
+    /* Header: stays on screen, and offers Download once the big button has scrolled away */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgb(255 255 255 / .08);
+      background: var(--night);
+    }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4rem; }
+    .wordmark { display: flex; align-items: center; gap: .5rem; color: #fff; font-weight: 700; text-decoration: none; }
+    .wordmark .icon { width: 1.375rem; height: 1.375rem; color: var(--glow); }
+    .site-header nav { display: flex; align-items: center; gap: 1.75rem; font-size: .9375rem; }
+    .site-header nav a { color: var(--on-night); text-decoration: none; }
+    .site-header nav a:hover { color: #fff; }
+    .site-header .header-download {
+      padding: .4rem 1rem;
+      border-radius: 999px;
+      background: linear-gradient(#3B82F6, #1D4ED8);
+      color: #fff;
+      font-weight: 600;
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity .2s ease, transform .2s ease, visibility .2s;
+    }
+    .show-download .header-download { visibility: visible; opacity: 1; transform: none; }
+
+    /* Hero: an evening room. --light (0 dark … 1 bright) is set by the demo below. */
+    .hero {
+      --light: .7;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: linear-gradient(var(--night), var(--night-end));
+      color: var(--on-night);
+      text-align: center;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(48rem 26rem at 50% 78%, rgb(251 191 36 / .3), rgb(251 191 36 / 0) 70%);
+      opacity: calc(.2 + .8 * var(--light));
+    }
+    .hero-inner { padding-block: clamp(2.5rem, 5vw, 3.5rem) clamp(3rem, 6vw, 4.5rem); }
+    .hero h1 {
+      max-width: 15em;
+      margin-inline: auto;
+      color: #fff;
+      font-size: clamp(2.5rem, 1.2rem + 4vw, 3.75rem);
+      font-weight: 800;
+      line-height: 1.04;
+      letter-spacing: -.035em;
+    }
+    .lead { max-width: 36rem; margin: 1.25rem auto 0; font-size: clamp(1.125rem, 1rem + .5vw, 1.3125rem); line-height: 1.5; }
+    .hero .download { margin-top: 2rem; }
+    .hero .download img, .closing .download img { filter: drop-shadow(0 0 28px rgb(59 130 246 / .55)); }
+    .reassurance { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.5rem; margin-top: 1.25rem; padding: 0; list-style: none; font-size: .9375rem; }
+    .reassurance li { display: flex; align-items: center; gap: .4rem; margin: 0; }
+    .reassurance .icon { color: var(--ok); }
+    .version { margin-top: .75rem; color: var(--on-night-muted); font-size: .875rem; }
+    .version a { color: var(--on-night); }
+
+    /* Live demo: the README's top picture, with the room's light under your control */
+    .demo { max-width: 62rem; margin: clamp(2rem, 4vw, 2.5rem) auto 0; }
+    .scene { display: block; width: 100%; height: auto; }
+    .scene .dim { fill: #1E1A14; opacity: clamp(0, calc((.75 - var(--light)) * 1.2), .85); }
+    .scene .level { transform: scaleX(calc(.1 + .85 * var(--light))); transform-box: fill-box; transform-origin: left center; }
+    .scene .sun { opacity: clamp(0, calc((var(--light) - .3) * 2.5), 1); }
+    .scene .moon, .scene .stars { opacity: clamp(0, calc((.7 - var(--light)) * 2.5), 1); }
+    .readouts { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; margin-top: 1rem; }
+    .readouts p {
+      padding: .3rem .9rem;
+      border: 1px solid rgb(251 191 36 / .5);
+      border-radius: 999px;
+      background: rgb(251 191 36 / .14);
+      font-size: .9375rem;
+    }
+    .readouts strong { color: #FDE68A; font-variant-numeric: tabular-nums; }
+    .light-control {
+      display: flex;
+      align-items: center;
+      gap: .875rem;
+      width: min(100%, 26rem);
+      margin: 1.75rem auto 0;
+      padding: .75rem 1.125rem;
+      border: 1px solid rgb(255 255 255 / .12);
+      border-radius: 999px;
+      background: rgb(255 255 255 / .06);
+    }
+    .light-control .icon:first-child { color: var(--on-night); }
+    .light-control .icon:last-child { color: var(--glow); }
+    .light-control input { flex: 1; min-width: 0; margin: 0; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
+    .light-control input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, #334155, var(--glow)); }
+    .light-control input::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, #334155, var(--glow)); }
+    .light-control input::-webkit-slider-thumb {
+      width: 22px;
+      height: 22px;
+      margin-top: -8px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 5px rgb(251 191 36 / .3), 0 2px 6px rgb(0 0 0 / .4);
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .light-control input::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border: 0;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 5px rgb(251 191 36 / .3), 0 2px 6px rgb(0 0 0 / .4);
+    }
+    .light-control input:focus-visible { outline: 2px solid #93C5FD; outline-offset: 8px; }
+    .demo figcaption { margin-top: .75rem; color: var(--on-night-muted); font-size: .9375rem; }
+
+    /* Sections: heading on the left, text on the right, pictures across both */
     .section, .step {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure));
       column-gap: 4rem;
       align-items: baseline;
     }
-    .section { margin-block: clamp(5rem, 10vw, 8rem); }
+    .section { margin-block: clamp(5rem, 10vw, 7.5rem); }
     .section > h2 { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem); line-height: 1.15; letter-spacing: -.02em; }
     .prose { grid-column: 2; }
     .prose > * + * { margin-top: 1.25rem; }
+    .wide { display: block; width: 100%; grid-column: 1 / -1; }
     .section > .wide, .step > .wide { margin-top: 2.5rem; }
     .wide + .prose { margin-top: 2.5rem; }
+    .statement { color: var(--ink); font-size: clamp(1.375rem, 1.1rem + .8vw, 1.625rem); font-weight: 600; line-height: 1.35; letter-spacing: -.01em; }
 
-    .features { padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
-    .features > li { margin: 0; padding-block: 1rem; border-top: 1px solid var(--line); }
+    /* Full-width bands break the page into chapters */
+    .band { padding-block: clamp(4.5rem, 9vw, 7rem); }
+    .band > .section { margin-block: 0; }
+    .band-mist { background: var(--mist); }
+    .band-night { background: linear-gradient(var(--night), var(--night-end)); color: var(--on-night); }
+    .band-night :is(h2, h3, strong) { color: #fff; }
+    .band-night a { color: var(--glow); }
+
+    /* Lightweight and simple */
+    .lightweight-band { position: relative; isolation: isolate; }
+    .lightweight-band::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(32rem 22rem at 18% 45%, rgb(251 191 36 / .14), rgb(251 191 36 / 0) 70%);
+    }
+    .lightweight { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 3rem 4rem; align-items: start; }
+    .lightweight h2 { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem); line-height: 1.15; letter-spacing: -.02em; }
+    .lightweight-lead { margin-top: 1rem; }
+    .size { margin-top: 2.5rem; color: var(--glow); line-height: 1; }
+    .size span { display: block; }
+    .size-about { font-size: 1rem; font-weight: 600; }
+    .size-number { margin-top: .25rem; font-size: clamp(4rem, 2rem + 6vw, 6.5rem); font-weight: 800; letter-spacing: -.04em; text-shadow: 0 0 40px rgb(251 191 36 / .35); }
+    .size-label { margin-top: .75rem; color: var(--on-night); font-size: 1rem; line-height: 1.5; }
+    .features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 2.5rem; padding: 0; list-style: none; }
+    .features li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: 1rem; margin: 0; }
+    .features h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
+    .features p { margin-top: .25rem; font-size: 1rem; line-height: 1.55; }
+    .feature-icon {
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border: 1px solid rgb(251 191 36 / .3);
+      border-radius: 12px;
+      background: rgb(251 191 36 / .12);
+      color: var(--glow);
+    }
+
+    /* What you need */
+    .needs { padding: 0; list-style: none; }
+    .needs li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 1rem; margin: 0; }
+    .needs li + li { margin-top: 1.25rem; }
+    .need-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 10px; background: #EFF6FF; color: var(--link); }
 
     .callout { padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--mist); font-size: 1rem; }
     .callout-important { border-color: #FDE68A; background: #FFFBEB; }
     .callout-tip { border-color: #BBF7D0; background: #F0FDF4; }
 
-    /* Install steps */
+    /* Install: a strip that shows the whole path, then the steps */
+    .stepper { display: flex; padding: 0; list-style: none; }
+    .stepper li { position: relative; flex: 1; margin: 0; font-size: .875rem; line-height: 1.35; text-align: center; }
+    .stepper li + li::before {
+      content: "";
+      position: absolute;
+      top: .8125rem;
+      left: calc(-50% + 1.25rem);
+      right: calc(50% + 1.25rem);
+      height: 2px;
+      border-radius: 1px;
+      background: var(--amber);
+      opacity: .45;
+    }
+    .stepper a { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding-inline: .25rem; color: var(--text); text-decoration: none; }
+    .stepper a:hover { color: var(--ink); text-decoration: underline; }
     .steps { grid-column: 1 / -1; margin-top: 3.5rem; padding: 0; list-style: none; }
     .step + .step { margin-top: 3.5rem; }
     .step > h3 { display: flex; align-items: baseline; gap: .75rem; font-size: 1.3125rem; line-height: 1.3; font-weight: 600; }
@@ -169,33 +353,37 @@
     details > summary ~ * { margin-top: .875rem; }
     details > summary + * { margin-top: 0; }
 
-    /* Closing call to action, lit like the top picture */
-    .closing {
-      padding: clamp(3.5rem, 8vw, 6rem) 1.5rem;
-      border-radius: 1.3rem;
-      background:
-        radial-gradient(circle 26rem at 50% 65%, rgb(251 191 36 / .26), rgb(251 191 36 / 0)),
-        linear-gradient(var(--night), var(--night-end));
-      color: #CBD5E1;
-      text-align: center;
+    /* Closing call to action and footer, back in the evening room */
+    .closing { position: relative; isolation: isolate; text-align: center; }
+    .closing::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(40rem 22rem at 50% 62%, rgb(251 191 36 / .26), rgb(251 191 36 / 0) 70%);
     }
-    .closing h2 { max-width: 12em; margin-inline: auto; color: #fff; font-size: clamp(2.25rem, 1rem + 4.5vw, 3.75rem); line-height: 1.05; letter-spacing: -.03em; }
+    .closing h2 { max-width: 12em; margin-inline: auto; font-size: clamp(2.25rem, 1rem + 4.5vw, 3.75rem); font-weight: 800; line-height: 1.05; letter-spacing: -.035em; }
     .closing .download { margin-top: 2.25rem; }
     .closing p { max-width: 34rem; margin: 1.25rem auto 0; }
-    .closing p a { color: #FBBF24; }
-
-    .site-footer { padding-block: 3rem 4rem; color: var(--muted); font-size: .875rem; text-align: center; }
+    .site-footer { padding-block: 2.5rem 3.5rem; border-top: 1px solid rgb(255 255 255 / .08); background: var(--night-end); color: var(--on-night-muted); font-size: .875rem; text-align: center; }
+    .site-footer a { color: var(--on-night); }
     .site-footer p { max-width: 42rem; margin-inline: auto; }
     .site-footer p + p { margin-top: .5rem; }
-    .site-footer .sign-off { margin-top: 1.5rem; color: var(--ink); font-size: 1rem; font-weight: 600; }
+    .site-footer .sign-off { margin-top: 1.5rem; color: #fff; font-size: 1rem; font-weight: 600; }
 
     @media (max-width: 52rem) {
-      .section, .step { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
+      .section, .step, .lightweight { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
       .prose { grid-column: 1; }
+      .lightweight { row-gap: 3rem; }
+    }
+
+    @media (max-width: 40rem) {
+      .nav-section { display: none; }
+      .features { grid-template-columns: minmax(0, 1fr); }
     }
 
     @media (max-width: 30rem) {
-      .nav-section { display: none; }
+      .nav-github, .stepper, .scene .follows-label { display: none; }
       .code pre { font-size: .875rem; }
       :not(pre) > code { white-space: normal; }
     }
@@ -204,42 +392,146 @@
       html { scroll-behavior: smooth; }
       summary::before { transition: transform .15s ease; }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .download, .site-header .header-download { transition: none; }
+      .download:hover { transform: none; }
+    }
   </style>
 </head>
 <body>
-  <header class="wrap site-header">
-    <a class="wordmark" href="./">DellBrightnessBridge</a>
-    <nav aria-label="Main">
-      <a class="nav-section" href="#install">Install</a>
-      <a class="nav-section" href="#questions">Questions</a>
-      <a href="https://github.com/senavirathne/DellBrightnessBridge">GitHub</a>
-    </nav>
+  <svg class="icon-sheet" aria-hidden="true">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15A8 8 0 1 1 9 4a6.5 6.5 0 0 0 11 11z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".16" stroke="none"/><path d="M7.5 12.5l3 3 6-6.5"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 10.5 10.5 5 19 5c0 8.5-5.5 14-14 14z"/><path d="M5 19l7.5-7.5"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 12s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v4M15 3v4M7 7h10v3a5 5 0 0 1-10 0z"/><path d="M12 15v6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-2.9 8.3-7 10-4.1-1.7-7-5.4-7-10V6z"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 7l-5 5 5 5M15.5 7l5 5-5 5"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2 19h20"/></symbol>
+    <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="./"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>DellBrightnessBridge</a>
+      <nav aria-label="Main">
+        <a class="nav-section" href="#how-it-works">How it works</a>
+        <a class="nav-section" href="#install">Install</a>
+        <a class="nav-section" href="#questions">Questions</a>
+        <a class="nav-github" href="https://github.com/senavirathne/DellBrightnessBridge">GitHub</a>
+        <a class="header-download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz">Download</a>
+      </nav>
+    </div>
   </header>
 
   <main>
-    <section class="wrap hero">
-      <h1>Your Dell follows your MacBook's <span class="nowrap">auto-brightness.</span> That's all it does.</h1>
-      <p class="lead">About 100 KB to download. No window, no menu bar icon, nothing to configure. It sleeps in the background and wakes only when your MacBook's brightness changes.</p>
-      <a class="download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="images/download-button.svg" width="300" height="74" alt="Download DellBrightnessBridge for Mac"></a>
-      <p class="meta">Free. Version 1.0.0 for macOS 12 or later, on Intel and Apple silicon. <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/latest">All releases</a></p>
-      <img class="wide" src="images/hero.svg" width="1280" height="640" alt="DellBrightnessBridge: the lightweight way to make your Dell monitor follow your MacBook's automatic brightness">
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <h1>Your Dell follows your MacBook's <span class="nowrap">auto-brightness.</span> That's all it does.</h1>
+        <p class="lead">About 100 KB to download. No window, no menu bar icon, nothing to configure. It sleeps in the background and wakes only when your MacBook's brightness changes.</p>
+        <a class="download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="images/download-button.svg" width="300" height="74" alt="Download DellBrightnessBridge for Mac"></a>
+        <ul class="reassurance">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Free and open source</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>No admin password</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Removes with one paste</li>
+        </ul>
+        <p class="version">Version 1.0.0 for macOS 12 or later, on Intel and Apple silicon. <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/latest">All releases</a></p>
+
+        <figure class="demo">
+          <!-- The MacBook and Dell from images/hero.svg. CSS dims them with --light. -->
+          <svg class="scene" viewBox="52.5 228 1130 380" role="img" aria-label="A MacBook and a Dell monitor side by side. As the room's light changes, the MacBook's brightness changes and the Dell follows.">
+            <defs>
+              <linearGradient id="scene-screen" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#FFFBEB"/><stop offset="1" stop-color="#FDE68A"/>
+              </linearGradient>
+              <marker id="scene-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="#FBBF24"/>
+              </marker>
+              <mask id="scene-moon-cut">
+                <rect x="300" y="245" width="70" height="75" fill="#fff"/>
+                <circle cx="344" cy="275" r="14" fill="#000"/>
+              </mask>
+            </defs>
+
+            <g class="stars" fill="#E2E8F0">
+              <circle cx="215" cy="268" r="2"/><circle cx="452" cy="252" r="1.6"/><circle cx="640" cy="246" r="1.6"/><circle cx="780" cy="240" r="2"/><circle cx="1090" cy="244" r="1.6"/>
+            </g>
+            <g class="sun">
+              <path d="M335 259v-8M335 305v8M312 282h-8M358 282h8M318.7 265.7l-5.6-5.6M351.3 265.7l5.6-5.6M318.7 298.3l-5.6 5.6M351.3 298.3l5.6 5.6" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="335" cy="282" r="15" fill="#FBBF24"/>
+            </g>
+            <circle class="moon" cx="335" cy="282" r="16" fill="#E2E8F0" mask="url(#scene-moon-cut)"/>
+
+            <g transform="translate(150 318)">
+              <rect width="370" height="228" rx="12" fill="#1F2937"/>
+              <rect x="14" y="14" width="342" height="196" rx="4" fill="url(#scene-screen)"/>
+              <circle cx="185" cy="7" r="3" fill="#94A3B8"/>
+              <path d="M185 60V52M185 128v8M151 94h-8M219 94h8M161 70l-5.7-5.7M209 70l5.7-5.7M161 118l-5.7 5.7M209 118l5.7 5.7" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="185" cy="94" r="24" fill="#F59E0B"/>
+              <rect x="85" y="156" width="200" height="12" rx="6" fill="#000" fill-opacity=".12"/>
+              <rect class="level" x="85" y="156" width="200" height="12" rx="6" fill="#F59E0B"/>
+              <rect class="dim" x="14" y="14" width="342" height="196" rx="4"/>
+              <path d="M-40 228 H410 L442 254 H-72 Z" fill="#475569"/>
+              <path d="M-40 228 H410 L413 231 H-43 Z" fill="#64748B"/>
+              <rect x="150" y="228" width="70" height="6" rx="3" fill="#334155"/>
+            </g>
+
+            <g transform="translate(650 262)">
+              <rect x="230" y="282" width="40" height="42" fill="#374151"/>
+              <rect x="165" y="320" width="170" height="14" rx="7" fill="#4B5563"/>
+              <rect width="500" height="282" rx="14" fill="#1F2937"/>
+              <rect x="15" y="15" width="470" height="244" rx="6" fill="url(#scene-screen)"/>
+              <path d="M250 68V58M250 152v10M208 110h-10M292 110h10M220.3 80.3l-7.1-7.1M279.7 80.3l7.1-7.1M220.3 139.7l-7.1 7.1M279.7 139.7l7.1 7.1" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="250" cy="110" r="30" fill="#F59E0B"/>
+              <rect x="100" y="190" width="300" height="14" rx="7" fill="#000" fill-opacity=".12"/>
+              <rect class="level" x="100" y="190" width="300" height="14" rx="7" fill="#F59E0B"/>
+              <rect class="dim" x="15" y="15" width="470" height="244" rx="6"/>
+            </g>
+
+            <path d="M522 430 Q585 360 644 430" fill="none" stroke="#FBBF24" stroke-width="4" stroke-dasharray="10 8" marker-end="url(#scene-arrow)"/>
+            <g class="follows-label" fill="#FBBF24" font-size="16" font-weight="700" text-anchor="middle">
+              <text x="584" y="342">Follows</text>
+              <text x="584" y="362">automatically</text>
+            </g>
+          </svg>
+
+          <div class="readouts" aria-hidden="true">
+            <p>MacBook <strong data-brightness>70%</strong></p>
+            <p>Dell <strong data-brightness>70%</strong></p>
+          </div>
+          <div class="light-control">
+            <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
+            <input id="room-light" type="range" min="0" max="100" value="70" aria-label="Room light" aria-valuetext="Both screens at 70%">
+            <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>
+          </div>
+          <figcaption>Drag to change the room's light. Your MacBook adjusts, and your Dell follows.</figcaption>
+        </figure>
+      </div>
     </section>
 
     <section class="wrap section">
       <h2>Sound familiar?</h2>
       <div class="prose">
-        <p>Your MacBook dims and brightens its screen as the light in the room changes. Your Dell monitor doesn't. In the evening it glares next to your dimmed laptop, and on a sunny afternoon it looks washed out. So you reach for the monitor's buttons, again and again.</p>
+        <p class="statement">Your MacBook dims and brightens its screen as the light in the room changes. Your Dell monitor doesn't.</p>
+        <p>In the evening it glares next to your dimmed laptop, and on a sunny afternoon it looks washed out. So you reach for the monitor's buttons, again and again.</p>
         <p><strong>DellBrightnessBridge fixes that.</strong> When macOS adjusts your MacBook's brightness, your Dell follows, all day long.</p>
       </div>
       <img class="wide" src="images/day-night.svg" width="1280" height="400" loading="lazy" alt="Left: a sunny afternoon with both screens bright. Right: a late evening with both screens dimmed.">
     </section>
 
-    <section class="wrap section">
-      <h2>How it works</h2>
-      <div class="prose">
-        <p>It doesn't invent its own brightness rules. It copies what macOS already decides for your MacBook, so both screens change together.</p>
+    <section class="band band-mist" id="how-it-works">
+      <div class="wrap section">
+        <h2>How it works</h2>
+        <div class="prose">
+          <p>It doesn't invent its own brightness rules. It copies what macOS already decides for your MacBook, so both screens change together.</p>
+        </div>
+        <img class="wide" src="images/how-it-works.svg" width="1280" height="340" loading="lazy" alt="Four steps: the room changes, macOS adjusts the MacBook, the bridge works out the Dell's level, and the Dell follows through the display cable">
       </div>
-      <img class="wide" src="images/how-it-works.svg" width="1280" height="340" loading="lazy" alt="Four steps: the room changes, macOS adjusts the MacBook, the bridge works out the Dell's level, and the Dell follows through the display cable">
     </section>
 
     <section class="wrap section">
@@ -263,19 +555,50 @@
       </div>
     </section>
 
-    <section class="wrap section">
-      <h2>Lightweight and simple</h2>
-      <div class="prose">
-        <p>It does one job, so it stays small.</p>
+    <section class="band band-night lightweight-band" id="lightweight">
+      <div class="wrap lightweight">
+        <div>
+          <h2>Lightweight and simple</h2>
+          <p class="lightweight-lead">It does one job, so it stays small.</p>
+          <p class="size">
+            <span class="size-about">About</span>
+            <span class="size-number">100 KB</span>
+            <span class="size-label">to download. Under 400 KB on your Mac.</span>
+          </p>
+        </div>
         <ul class="features">
-          <li><strong>Light.</strong> About 100 KB to download and under 400 KB on your Mac. It sleeps until the brightness changes, so it uses next to no processing power.</li>
-          <li><strong>Invisible.</strong> No window, no menu bar icon, no Dock icon. It starts by itself when you log in.</li>
-          <li><strong>Nothing to configure.</strong> It follows Apple's own auto-brightness, so there's no second set of rules to tune. One optional setting adjusts the Dell if it looks brighter or dimmer than your MacBook.</li>
-          <li><strong>Easy to add and remove.</strong> It installs two files in your home folder and needs no admin password. One paste in Terminal removes both.</li>
-          <li><strong>No Dell software needed.</strong> It talks to the monitor through the display cable, using the monitor's built-in control channel (DDC/CI).</li>
-          <li><strong>Gentle on your monitor.</strong> It skips repeated values and limits how often it changes the monitor's settings.</li>
-          <li><strong>One download for Intel and Apple silicon Macs</strong> running macOS 12 or later.</li>
-          <li><strong>Free and open source.</strong> About 540 lines of Swift with no third-party libraries, so anyone can read every line.</li>
+          <li>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg></span>
+            <div><h3>Light</h3><p>About 100 KB to download and under 400 KB on your Mac. It sleeps until the brightness changes, so it uses next to no processing power.</p></div>
+          </li>
+          <li>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-eye-off"/></svg></span>
+            <div><h3>Invisible</h3><p>No window, no menu bar icon, no Dock icon. It starts by itself when you log in.</p></div>
+          </li>
+          <li>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></span>
+            <div><h3>Nothing to configure</h3><p>It follows Apple's own auto-brightness, so there's no second set of rules to tune. One optional setting adjusts the Dell if it looks brighter or dimmer than your MacBook.</p></div>
+          </li>
+          <li>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg></span>
+            <div><h3>Easy to add and remove</h3><p>It installs two files in your home folder and needs no admin password. One paste in Terminal removes both.</p></div>
+          </li>
+          <li>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg></span>
+            <div><h3>No Dell software needed</h3><p>It talks to the monitor through the display cable, using the monitor's built-in control channel (DDC/CI).</p></div>
+          </li>
+          <li>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <div><h3>Gentle on your monitor</h3><p>It skips repeated values and limits how often it changes the monitor's settings.</p></div>
+          </li>
+          <li>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg></span>
+            <div><h3>One download</h3><p>For Intel and Apple silicon Macs running macOS 12 or later.</p></div>
+          </li>
+          <li>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></span>
+            <div><h3>Free and open source</h3><p>About 540 lines of Swift with no third-party libraries, so anyone can read every line.</p></div>
+          </li>
         </ul>
       </div>
     </section>
@@ -283,10 +606,19 @@
     <section class="wrap section">
       <h2>What you need</h2>
       <div class="prose">
-        <ul>
-          <li>A <strong>MacBook</strong> with its lid open. Its light sensor and screen lead the way.</li>
-          <li><strong>macOS 12 Monterey or newer</strong>, on an Intel or Apple silicon Mac.</li>
-          <li>A <strong>Dell monitor</strong> connected <strong>straight to the Mac</strong> with a USB-C or DisplayPort cable. Docks and adapters that use DisplayLink don't work, and neither does the HDMI port on M1-generation MacBook Pros.</li>
+        <ul class="needs">
+          <li>
+            <span class="need-icon"><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg></span>
+            <span>A <strong>MacBook</strong> with its lid open. Its light sensor and screen lead the way.</span>
+          </li>
+          <li>
+            <span class="need-icon"><svg class="icon" aria-hidden="true"><use href="#i-window"/></svg></span>
+            <span><strong>macOS 12 Monterey or newer</strong>, on an Intel or Apple silicon Mac.</span>
+          </li>
+          <li>
+            <span class="need-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></span>
+            <span>A <strong>Dell monitor</strong> connected <strong>straight to the Mac</strong> with a USB-C or DisplayPort cable. Docks and adapters that use DisplayLink don't work, and neither does the HDMI port on M1-generation MacBook Pros.</span>
+          </li>
         </ul>
         <p class="callout"><strong>Note:</strong> Tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro. Apple silicon support is built in but not yet tested on hardware, and other monitors with DDC/CI may work too. Tried another setup? <a href="https://github.com/senavirathne/DellBrightnessBridge/issues">Tell us how it went</a>.</p>
       </div>
@@ -296,6 +628,13 @@
       <h2>Install in 5 steps</h2>
       <div class="prose">
         <p>It takes about three minutes. One step uses Terminal, but you only copy and paste.</p>
+        <ol class="stepper" aria-label="The five steps">
+          <li><a href="#step-1"><span class="step-number">1</span>Download</a></li>
+          <li><a href="#step-2"><span class="step-number">2</span>Check your Dell</a></li>
+          <li><a href="#step-3"><span class="step-number">3</span><span>Turn on <span class="nowrap">auto-brightness</span></span></a></li>
+          <li><a href="#step-4"><span class="step-number">4</span>Install with Terminal</a></li>
+          <li><a href="#step-5"><span class="step-number">5</span>Watch it work</a></li>
+        </ol>
       </div>
 
       <ol class="steps">
@@ -483,21 +822,86 @@ rm ~/Library/LaunchAgents/com.local.dellbrightnessd.plist ~/.local/bin/dellbrigh
       </div>
     </section>
 
-    <section class="wrap closing">
-      <h2>Stop reaching for the monitor buttons</h2>
-      <a class="download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="images/download-button.svg" width="300" height="74" alt="Download DellBrightnessBridge for Mac"></a>
-      <p>Free, about 100 KB, and gone with one paste if it's not for you.</p>
-      <p>If it saves you a few trips to the monitor buttons, give it a ⭐ on <a href="https://github.com/senavirathne/DellBrightnessBridge">GitHub</a> and share it with a colleague who has the same setup.</p>
+    <section class="band band-night closing">
+      <div class="wrap">
+        <h2>Stop reaching for the monitor buttons</h2>
+        <a class="download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="images/download-button.svg" width="300" height="74" alt="Download DellBrightnessBridge for Mac"></a>
+        <p>Free, about 100 KB, and gone with one paste if it's not for you.</p>
+        <p>If it saves you a few trips to the monitor buttons, give it a ⭐ on <a href="https://github.com/senavirathne/DellBrightnessBridge">GitHub</a> and share it with a colleague who has the same setup.</p>
+      </div>
     </section>
   </main>
 
-  <footer class="wrap site-footer">
-    <p>Curious how it's built, or want to change it? See the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/ADVANCED.md">advanced guide</a>.</p>
-    <p>Open source under the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/LICENSE">MIT License</a> (<a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/THIRD_PARTY_NOTICES.md">third-party notices</a>). DellBrightnessBridge is not affiliated with Dell or Apple. Dell, UltraSharp, Apple, MacBook and macOS are trademarks of their owners.</p>
-    <p class="sign-off">Your Dell, in step with your MacBook.</p>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Curious how it's built, or want to change it? See the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/ADVANCED.md">advanced guide</a>.</p>
+      <p>Open source under the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/LICENSE">MIT License</a> (<a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/THIRD_PARTY_NOTICES.md">third-party notices</a>). DellBrightnessBridge is not affiliated with Dell or Apple. Dell, UltraSharp, Apple, MacBook and macOS are trademarks of their owners.</p>
+      <p class="sign-off">Your Dell, in step with your MacBook.</p>
+    </div>
   </footer>
 
   <script>
+    // Live demo. The slider sets the room's light; the MacBook's brightness follows it, and the Dell copies the MacBook.
+    const hero = document.querySelector(".hero");
+    const slider = document.querySelector("#room-light");
+    const readouts = document.querySelectorAll("[data-brightness]");
+
+    function showLight(light) {
+      const percent = Math.round(10 + light * 85);
+      hero.style.setProperty("--light", light);
+      readouts.forEach((readout) => (readout.textContent = `${percent}%`));
+      slider.value = Math.round(light * 100);
+      slider.setAttribute("aria-valuetext", `Both screens at ${percent}%`);
+    }
+
+    let introRunning = false;
+    slider.addEventListener("input", () => {
+      introRunning = false;
+      showLight(slider.value / 100);
+    });
+    showLight(slider.value / 100);
+
+    // The first time the demo comes into view, the room gets dark, then bright, then settles: under five seconds, once.
+    const intro = [[0, 0.7], [1600, 0.12], [3400, 0.95], [4800, 0.7]];
+
+    function lightAt(ms) {
+      for (let i = 1; i < intro.length; i++) {
+        const [startMs, from] = intro[i - 1];
+        const [endMs, to] = intro[i];
+        if (ms < endMs) {
+          const progress = Math.max(0, ms - startMs) / (endMs - startMs);
+          return from + (to - from) * (1 - Math.cos(Math.PI * progress)) / 2;
+        }
+      }
+      return intro[intro.length - 1][1];
+    }
+
+    function playIntro() {
+      introRunning = true;
+      const start = performance.now();
+      requestAnimationFrame(function frame(now) {
+        if (!introRunning) return;
+        const elapsed = now - start;
+        showLight(lightAt(elapsed));
+        if (elapsed < 4800) requestAnimationFrame(frame);
+        else introRunning = false;
+      });
+    }
+
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      new IntersectionObserver((entries, observer) => {
+        if (entries[0].isIntersecting) {
+          observer.disconnect();
+          playIntro();
+        }
+      }, { threshold: 0.5 }).observe(document.querySelector(".scene"));
+    }
+
+    // The header's Download button appears once the big one has scrolled out of view.
+    const header = document.querySelector(".site-header");
+    new IntersectionObserver(([entry]) => header.classList.toggle("show-download", !entry.isIntersecting))
+      .observe(document.querySelector(".hero .download"));
+
     // Every command on this page is pasted into Terminal, so each box gets a Copy button.
     for (const box of document.querySelectorAll(".code")) {
       const code = box.querySelector("code");
