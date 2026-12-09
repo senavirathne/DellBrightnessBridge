@@ -286,14 +286,15 @@ git tag v1.0.1
 git push origin v1.0.1
 ```
 
-`release.yml` publishes the build. The README links to a specific version, so replace the old version number in `README.md` afterwards: both download buttons, step 1 of the install and the line under the top button. Searching for the old number finds them all.
+`release.yml` publishes the build. The README links to a specific version, so replace the old version number in `README.md` afterwards: both download buttons, step 1 of the install and the line under the top button. Searching for the old number finds them all. Then check the size and line-count claims against the new release: search for `KB` and `lines of Swift` in the README, this guide and `docs/images/hero.svg`.
 
 ## Share and promote
 
 The README works as the product page: the problem and fix first, pictures of each step, a download button at the top and bottom, honest limits and answers to common questions. To help people find it:
 
+- **Positioning:** lead with light and simple. One job, about 100 KB to download, no window, nothing to configure. Back each claim with a number anyone can check, as the README does.
 - **Social preview:** upload `docs/images/social-preview.png` under **Settings → General → Social preview**. Chat apps and social sites show it when someone shares the repository link.
-- **About box:** keep the description short and benefit-led, and add topics such as `macos`, `dell`, `monitor`, `brightness`, `auto-brightness`, `ddc-ci` and `macbook` so people find it in GitHub search.
+- **About box:** keep the description short and benefit-led, for example "Make your Dell monitor follow your MacBook's auto-brightness. Lightweight and simple: about 100 KB to download, no window or menu bar icon, nothing to configure." Add topics such as `macos`, `dell`, `monitor`, `brightness`, `auto-brightness`, `ddc-ci`, `macbook` and `lightweight` so people find it in GitHub search.
 - **Release notes:** lead with what users get, keep "what's new" to a few bullets, add a picture and link the download.
 - **Show it working:** a short video of both screens dimming together when you cover the light sensor explains the tool faster than any text.
 - **Where to share:** Mac and monitor communities such as r/macapps and r/Dell, Mac forums, Product Hunt and AlternativeTo. Follow each community's rules on self-promotion.
