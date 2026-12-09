@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DellBrightnessBridge: your Dell follows your MacBook's auto-brightness</title>
-  <meta name="description" content="A lightweight macOS background service that makes your Dell monitor follow your MacBook's automatic brightness. About 100 KB, no window or menu bar icon, nothing to configure. Free and open source.">
+  <meta name="description" content="A lightweight macOS background service that makes your Dell monitor follow your MacBook's automatic brightness. About 100 KB, no window or menu bar icon, nothing to configure. Free and open source, with a beta for Windows laptops.">
   <meta name="theme-color" content="#0B1224">
   <link rel="canonical" href="https://senavirathne.github.io/DellBrightnessBridge/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -149,12 +149,14 @@
       letter-spacing: -.035em;
     }
     .lead { max-width: 36rem; margin: 1.25rem auto 0; font-size: clamp(1.125rem, 1rem + .5vw, 1.3125rem); line-height: 1.5; }
-    .hero .download { margin-top: 2rem; }
+    .downloads { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; }
+    .hero .downloads { margin-top: 2rem; }
     .hero .download img, .closing .download img { filter: drop-shadow(0 0 28px rgb(59 130 246 / .55)); }
     .reassurance { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.5rem; margin-top: 1.25rem; padding: 0; list-style: none; font-size: .9375rem; }
     .reassurance li { display: flex; align-items: center; gap: .4rem; margin: 0; }
     .reassurance .icon { color: var(--ok); }
     .version { margin-top: .75rem; color: var(--on-night-muted); font-size: .875rem; }
+    .version + .version { margin-top: .25rem; }
     .version a { color: var(--on-night); }
 
     /* Live demo: the README's top picture, with the room's light under your control */
@@ -363,13 +365,18 @@
       background: radial-gradient(40rem 22rem at 50% 62%, rgb(251 191 36 / .26), rgb(251 191 36 / 0) 70%);
     }
     .closing h2 { max-width: 12em; margin-inline: auto; font-size: clamp(2.25rem, 1rem + 4.5vw, 3.75rem); font-weight: 800; line-height: 1.05; letter-spacing: -.035em; }
-    .closing .download { margin-top: 2.25rem; }
+    .closing .downloads { margin-top: 2.25rem; }
     .closing p { max-width: 34rem; margin: 1.25rem auto 0; }
+    .closing .beta-note { margin-top: 1rem; color: var(--on-night-muted); font-size: .875rem; }
     .site-footer { padding-block: 2.5rem 3.5rem; border-top: 1px solid rgb(255 255 255 / .08); background: var(--night-end); color: var(--on-night-muted); font-size: .875rem; text-align: center; }
     .site-footer a { color: var(--on-night); }
     .site-footer p { max-width: 42rem; margin-inline: auto; }
     .site-footer p + p { margin-top: .5rem; }
     .site-footer .sign-off { margin-top: 1.5rem; color: #fff; font-size: 1rem; font-weight: 600; }
+
+    @media (max-width: 60rem) {
+      .nav-section { display: none; }
+    }
 
     @media (max-width: 52rem) {
       .section, .step, .lightweight { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
@@ -378,12 +385,14 @@
     }
 
     @media (max-width: 40rem) {
-      .nav-section { display: none; }
       .features { grid-template-columns: minmax(0, 1fr); }
     }
 
     @media (max-width: 30rem) {
       .nav-github, .stepper, .scene .follows-label { display: none; }
+      .header-inner { gap: .75rem; }
+      .wordmark { font-size: 1rem; }
+      .site-header .header-download { padding-inline: .8rem; }
       .code pre { font-size: .875rem; }
       :not(pre) > code { white-space: normal; }
     }
@@ -422,6 +431,7 @@
       <nav aria-label="Main">
         <a class="nav-section" href="#how-it-works">How it works</a>
         <a class="nav-section" href="#install">Install</a>
+        <a class="nav-section" href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/WINDOWS.md">Windows</a>
         <a class="nav-section" href="#questions">Questions</a>
         <a class="nav-github" href="https://github.com/senavirathne/DellBrightnessBridge">GitHub</a>
         <a class="header-download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz">Download</a>
@@ -434,13 +444,17 @@
       <div class="wrap hero-inner">
         <h1>Your Dell follows your MacBook's <span class="nowrap">auto-brightness.</span> That's all it does.</h1>
         <p class="lead">About 100 KB to download. No window, no menu bar icon, nothing to configure. It sleeps in the background and wakes only when your MacBook's brightness changes.</p>
-        <a class="download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="images/download-button.svg" width="300" height="74" alt="Download DellBrightnessBridge for Mac"></a>
+        <div class="downloads">
+          <a class="download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="images/download-button.svg" width="300" height="74" alt="Download DellBrightnessBridge for Mac"></a>
+          <a class="download download-windows" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/1.1.0-beta.1/DellBrightnessBridge-Windows.zip"><img src="images/download-button-windows.svg" width="366" height="74" alt="Download the DellBrightnessBridge beta for Windows"></a>
+        </div>
         <ul class="reassurance">
           <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Free and open source</li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>No admin password</li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Removes with one paste</li>
         </ul>
         <p class="version">Version 1.0.0 for macOS 12 or later, on Intel and Apple silicon. <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/latest">All releases</a></p>
+        <p class="version">Windows beta 1.1.0-beta.1 for Windows 10 or 11, 64-bit, not yet tested on a real device. <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/WINDOWS.md">Windows install steps</a></p>
 
         <figure class="demo">
           <!-- The MacBook and Dell from images/hero.svg. CSS dims them with --light. -->
@@ -620,7 +634,7 @@
             <span>A <strong>Dell monitor</strong> connected <strong>straight to the Mac</strong> with a USB-C or DisplayPort cable. Docks and adapters that use DisplayLink don't work, and neither does the HDMI port on M1-generation MacBook Pros.</span>
           </li>
         </ul>
-        <p class="callout"><strong>Note:</strong> Tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro. Apple silicon support is built in but not yet tested on hardware, and other monitors with DDC/CI may work too. Tried another setup? <a href="https://github.com/senavirathne/DellBrightnessBridge/issues">Tell us how it went</a>.</p>
+        <p class="callout"><strong>Note:</strong> Tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro only. Apple silicon Macs and the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/WINDOWS.md">Windows beta</a> are supported in the code but not yet tested on real devices. iMacs and other monitors with DDC/CI may work too, but haven't been tested. Tried another setup? <a href="https://github.com/senavirathne/DellBrightnessBridge/issues">Tell us how it went</a>.</p>
       </div>
     </section>
 
@@ -766,8 +780,8 @@ xattr -cr .
           <p>The Dell keeps its last brightness. Open the lid and it follows again.</p>
         </details>
         <details>
-          <summary>Does it work with my monitor or my Apple silicon Mac?</summary>
-          <p>It has been tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro. Apple silicon support is built in but not yet tested on hardware, and other monitors with DDC/CI may work. If you try one, please <a href="https://github.com/senavirathne/DellBrightnessBridge/issues">share how it went</a>.</p>
+          <summary>Does it work with my monitor, my Apple silicon Mac or Windows?</summary>
+          <p>It has been tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro only. Apple silicon support and the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/WINDOWS.md">Windows beta</a> are built in but not yet tested on real devices. iMacs and other monitors with DDC/CI may work too. If you try one, please <a href="https://github.com/senavirathne/DellBrightnessBridge/issues">share how it went</a>.</p>
         </details>
         <details>
           <summary>How is it different from apps like MonitorControl or Lunar?</summary>
@@ -825,7 +839,11 @@ rm ~/Library/LaunchAgents/com.local.dellbrightnessd.plist ~/.local/bin/dellbrigh
     <section class="band band-night closing">
       <div class="wrap">
         <h2>Stop reaching for the monitor buttons</h2>
-        <a class="download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="images/download-button.svg" width="300" height="74" alt="Download DellBrightnessBridge for Mac"></a>
+        <div class="downloads">
+          <a class="download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="images/download-button.svg" width="300" height="74" alt="Download DellBrightnessBridge for Mac"></a>
+          <a class="download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/1.1.0-beta.1/DellBrightnessBridge-Windows.zip"><img src="images/download-button-windows.svg" width="366" height="74" alt="Download the DellBrightnessBridge beta for Windows"></a>
+        </div>
+        <p class="beta-note">The Windows version is a beta, not yet tested on a real device: see the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/WINDOWS.md">Windows page</a> before installing.</p>
         <p>Free, about 100 KB, and gone with one paste if it's not for you.</p>
         <p>If it saves you a few trips to the monitor buttons, give it a ⭐ on <a href="https://github.com/senavirathne/DellBrightnessBridge">GitHub</a> and share it with a colleague who has the same setup.</p>
       </div>
@@ -834,7 +852,7 @@ rm ~/Library/LaunchAgents/com.local.dellbrightnessd.plist ~/.local/bin/dellbrigh
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>Open source under the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/LICENSE">MIT License</a> (<a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/THIRD_PARTY_NOTICES.md">third-party notices</a>). DellBrightnessBridge is not affiliated with Dell or Apple. Dell, UltraSharp, Apple, MacBook and macOS are trademarks of their owners.</p>
+      <p>Open source under the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/LICENSE">MIT License</a> (<a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/THIRD_PARTY_NOTICES.md">third-party notices</a>). DellBrightnessBridge is not affiliated with Dell, Apple or Microsoft. Dell, UltraSharp, Apple, MacBook, macOS and Windows are trademarks of their owners.</p>
       <p class="sign-off">Your Dell, in step with your MacBook.</p>
     </div>
   </footer>
@@ -896,10 +914,14 @@ rm ~/Library/LaunchAgents/com.local.dellbrightnessd.plist ~/.local/bin/dellbrigh
       }, { threshold: 0.5 }).observe(document.querySelector(".scene"));
     }
 
-    // The header's Download button appears once the big one has scrolled out of view.
+    // The header's Download button appears once the big ones have scrolled out of view.
+    // It downloads the Mac version, or the Windows beta for visitors on Windows.
     const header = document.querySelector(".site-header");
     new IntersectionObserver(([entry]) => header.classList.toggle("show-download", !entry.isIntersecting))
-      .observe(document.querySelector(".hero .download"));
+      .observe(document.querySelector(".hero .downloads"));
+    if (navigator.userAgent.includes("Windows")) {
+      header.querySelector(".header-download").href = document.querySelector(".download-windows").href;
+    }
 
     // Every command on this page is pasted into Terminal, so each box gets a Copy button.
     for (const box of document.querySelectorAll(".code")) {
