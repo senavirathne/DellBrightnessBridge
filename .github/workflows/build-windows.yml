@@ -1,0 +1,78 @@
+name: Build Windows
+
+on:
+  push:
+    branches: ["**"]  # tags go through release.yml
+    paths:
+      - windows/**
+      - .github/workflows/build-windows.yml
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+        shell: powershell  # Windows PowerShell 5.1, as on users' PCs
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Test
+        run: cargo test
+
+      - name: Build
+        run: cargo build --release
+
+      - name: Package
+        run: |
+          New-Item -ItemType Directory DellBrightnessBridge-Windows | Out-Null
+          Copy-Item target\release\dellbrightnessd.exe, Scripts\install.ps1, Scripts\uninstall.ps1 DellBrightnessBridge-Windows
+          Compress-Archive DellBrightnessBridge-Windows\* DellBrightnessBridge-Windows.zip
+          Get-Item target\release\dellbrightnessd.exe, DellBrightnessBridge-Windows.zip | Format-Table Name, Length
+
+      # Runs the packaged scripts against a temporary LOCALAPPDATA. The runner has no built-in
+      # display, so the service starts, says it's waiting, and keeps running.
+      - name: Test install and uninstall
+        run: |
+          $env:LOCALAPPDATA = Join-Path $PWD 'fake-localappdata'
+          New-Item -ItemType Directory $env:LOCALAPPDATA | Out-Null
+          $folder = Join-Path $env:LOCALAPPDATA 'Programs\DellBrightnessBridge'
+          $binary = Join-Path $folder 'dellbrightnessd.exe'
+          $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          $install = 'DellBrightnessBridge-Windows\install.ps1'
+
+          powershell -ExecutionPolicy Bypass -File $install --curve 'bad'
+          if ($LASTEXITCODE -ne 1) { throw 'a bad curve should stop the install' }
+          if (Test-Path $binary) { throw 'a bad curve should install nothing' }
+
+          powershell -ExecutionPolicy Bypass -File $install --curve '0:0,0.5:20,1:100'
+          if ($LASTEXITCODE -ne 0) { throw 'install failed' }
+          $expected = '"{0}" "--curve" "0:0,0.5:20,1:100"' -f $binary
+          $command = (Get-ItemProperty $runKey).DellBrightnessBridge
+          if ($command -ne $expected) { throw "unexpected Run command: $command" }
+          Start-Sleep -Seconds 3
+          Get-Process dellbrightnessd | Out-Null
+          $log = Join-Path $folder 'dellbrightnessd.log'
+          Get-Content $log
+          if (-not (Select-String $log -Pattern 'following the built-in display with curve 0:0,0.5:20,1:100' -Quiet)) {
+              throw 'the service did not start following'
+          }
+
+          powershell -ExecutionPolicy Bypass -File $install
+          if (@(Get-Process dellbrightnessd).Count -ne 1) { throw 'expected one running copy after reinstalling' }
+          if ((Get-ItemProperty $runKey).DellBrightnessBridge -ne ('"{0}"' -f $binary)) { throw 'reinstall kept old options' }
+
+          powershell -ExecutionPolicy Bypass -File DellBrightnessBridge-Windows\uninstall.ps1
+          if (Test-Path $folder) { throw 'folder not removed' }
+          if ((Get-ItemProperty $runKey).PSObject.Properties.Name -contains 'DellBrightnessBridge') { throw 'Run value not removed' }
+          if (Get-Process dellbrightnessd -ErrorAction SilentlyContinue) { throw 'still running' }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: windows/DellBrightnessBridge-Windows.zip
+          archive: false
