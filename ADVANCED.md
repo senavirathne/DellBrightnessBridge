@@ -20,7 +20,8 @@ How the tool works, what the hardware tests showed, the risks, the settings you 
 14. [Dell Display and Peripheral Manager](#dell-display-and-peripheral-manager)
 15. [Alternatives considered](#alternatives-considered)
 16. [Limitations and ideas](#limitations-and-ideas)
-17. [Credits](#credits)
+17. [Windows](#windows)
+18. [Credits](#credits)
 
 ## Design principle
 
@@ -264,7 +265,8 @@ Docker can't build or run this tool: Docker on a Mac runs Linux containers, whic
 | Workflow | Runs on | What it does |
 |---|---|---|
 | `build-service.yml` | Branch pushes that touch the service, and `release.yml` | `swift test`; a universal release build; option checks; a run of `install.sh` and `uninstall.sh` against a temporary home folder and a stand-in `launchctl`; and an upload of `DellBrightnessBridge.tar.gz` |
-| `release.yml` | Tags starting with `v` | Runs `build-service.yml`, then publishes its `DellBrightnessBridge.tar.gz` as a GitHub release |
+| `build-windows.yml` | Branch pushes that touch `windows/`, and `release.yml` | `cargo test`; a release build; a run of `install.ps1` and `uninstall.ps1` against a temporary `LOCALAPPDATA`; and an upload of `DellBrightnessBridge-Windows.zip` |
+| `release.yml` | Tags starting with `v` | Runs `build-service.yml` and `build-windows.yml`, then publishes `DellBrightnessBridge.tar.gz` and `DellBrightnessBridge-Windows.zip` as a GitHub release |
 | `build-probe.yml` | Pushes that touch the probe | Compiles the probe for both processor types and uploads it |
 
 The workflows pack files into `.tar.gz` because artifact uploads drop the execute permission. The stand-in `launchctl` test is there because it caught a real bug: `plutil -replace` on an array index inserts instead of replacing, which would have left a stray argument and a restart loop. The template plist now ships an empty `ProgramArguments`, and `install.sh` inserts the binary path and options.
@@ -286,7 +288,7 @@ git tag v1.0.1
 git push origin v1.0.1
 ```
 
-`release.yml` publishes the build. The README links to a specific version, so replace the old version number in `README.md` afterwards: both download buttons, step 1 of the install and the line under the top button. Searching for the old number finds them all. Then check the size and line-count claims against the new release: search for `KB` and `lines of Swift` in the README, this guide and `docs/images/hero.svg`.
+`release.yml` publishes both builds. `README.md` and `WINDOWS.md` link to specific versions, so afterwards replace the old version number for each program that changed: the download buttons at the top and bottom, step 1 of the install and the lines under the top buttons. Searching for the old number finds them all. Then check the size and line-count claims against the new release: search for `KB`, `lines of Swift` and `lines of Rust` in both pages, this guide and the hero pictures in `docs/images/`.
 
 ## Share and promote
 
@@ -356,6 +358,48 @@ DDPM was the first plan for setting the monitor's brightness, with commands such
 - **Matching light output instead of percentages:** this needs each panel's brightness in nits, as Lunar's Sync Mode uses. A curve tuned by eye gets close.
 - **Learning from manual changes to the Dell:** KDE Plasma adds a point to its auto-brightness curve whenever you change the brightness by hand. The same could be done when you adjust the Dell.
 - **Smoother fades:** the MacBook fades in 60–100 steps a second and the Dell gets four. More writes look smoother but wear the monitor's memory faster.
+
+## Windows
+
+The Windows version lives in `windows/`. It's a preview: it builds, its tests pass and its scripts run on GitHub's Windows runners, but it hasn't run on a real laptop with a light sensor and a Dell monitor yet. [WINDOWS.md](WINDOWS.md) is its user guide.
+
+| | macOS | Windows |
+|---|---|---|
+| Built-in brightness | DisplayServices (private), 0–1 | WMI `WmiMonitorBrightness.CurrentBrightness`, 0–100 |
+| Change events | DisplayServices notifications | WMI `WmiMonitorBrightnessEvent` |
+| DDC/CI | IOAVService or IOFramebuffer I2C | dxva2 `SetVCPFeature`, skipping displays shown on the laptop's own panel, found with `QueryDisplayConfig` |
+| Display changes and wake | `CGDisplayRegisterReconfigurationCallback` | `WM_DISPLAYCHANGE` and `WM_POWERBROADCAST` to a hidden top-level window |
+| Start at login | LaunchAgent, restarted if it stops | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` value, not restarted |
+| Log | Unified log | `dellbrightnessd.log` next to the program, emptied at each start, under 40 KB |
+| Changes made by hand | Kept on the MacBook with `--ignore-manual` | Reach the Dell too |
+| Language | Swift | Rust, with Microsoft's `windows` crate as the only library |
+
+| File | Responsibility |
+|---|---|
+| `windows/src/brightness_curve.rs`, `windows/src/write_planner.rs` | Ports of `BrightnessCurve` and `WritePlanner`. The Swift tests are ported to `windows/tests/`. |
+| `windows/src/brightness_sync.rs` | The sync between the two displays behind a small `Displays` trait, tested with a fake. |
+| `windows/src/options.rs`, `windows/src/main.rs` | `--curve` and `--check`. The program has no console window. |
+| `windows/src/service/` | WMI, DDC/CI, the hidden window, one copy per user, and the log. |
+| `windows/Scripts/install.ps1`, `uninstall.ps1` | Install and remove the program and its Run value. |
+
+Build and test it:
+
+```bash
+cd windows
+cargo test
+cargo build --release
+```
+
+The shared logic and its tests build on any platform; the service builds only for Windows. `.cargo/config.toml` links the C runtime into the program, so it needs nothing else installed.
+
+What has been checked: the unit tests, on Linux and Windows, and `build-windows.yml`, which installs, reinstalls and uninstalls on a Windows runner and checks that the service starts and keeps running. The runner has no built-in display, so the service only gets as far as "waiting for the built-in display".
+
+Not yet checked, and the first things to measure on a real laptop:
+
+- **Whether WMI reports Windows' own automatic changes**, and in what steps. Microsoft's documentation says Windows 11 moves automatic brightness between steps and animates the brightness slider with them, which suggests WMI sees them. The steps' size decides whether a manual-change filter like `--ignore-manual` can come to Windows; the macOS thresholds came from MacBook measurements and don't carry over.
+- **DDC/CI writes through dxva2** on a real monitor, over USB-C, DisplayPort and HDMI.
+- **Closing and opening the lid, sleep and wake, and starting at sign-in.**
+- **Mirroring the laptop's screen.** A display shown on the laptop's own panel is skipped, so a Dell that mirrors it isn't found.
 
 ## Credits
 
