@@ -17,417 +17,12 @@
   <meta property="og:image:height" content="640">
   <meta property="og:image:alt" content="A MacBook and a Dell monitor at the same brightness. The Dell follows the MacBook automatically.">
   <meta name="twitter:card" content="summary_large_image">
-  <style>
-    /*
-      Colours come from the pictures in images/.
-      Navy is the evening room, amber is light (screens, glow, sun), blue is for actions,
-      green is for reassurance. Amber appears only where there is light, so the eye goes there first.
-    */
-    :root {
-      --ink: #0F172A;
-      --text: #334155;
-      --muted: #64748B;
-      --line: #E2E8F0;
-      --mist: #F8FAFC;
-      --link: #1D4ED8;
-      --focus: #2563EB;
-      --amber: #F59E0B;
-      --glow: #FBBF24;
-      --night: #0B1224;
-      --night-end: #1A2848;
-      --on-night: #CBD5E1;
-      --on-night-muted: #94A3B8;
-      --ok: #4ADE80;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Helvetica Neue", Arial, sans-serif;
-      --mono: "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
-      --wide: 70rem;
-      --measure: 40rem;
-      color-scheme: light;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: #fff;
-      color: var(--text);
-      font: 1.125rem/1.6 var(--sans);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    h1, h2, h3, p, ul, ol, pre, figure { margin: 0; }
-    h1, h2, h3, strong, summary { color: var(--ink); }
-    h1, h2 { font-weight: 700; text-wrap: balance; }
-    p, li { text-wrap: pretty; }
-
-    a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .2em; }
-    a:hover { text-decoration-thickness: 2px; }
-    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
-
-    img { max-width: 100%; height: auto; }
-    code { font-family: var(--mono); }
-    :not(pre) > code { padding: .1em .35em; border-radius: 6px; background: #F1F5F9; color: var(--ink); font-size: .875em; white-space: nowrap; }
-
-    ul, ol { padding-left: 1.25rem; }
-    ul { list-style-type: disc; }
-    li + li { margin-top: .5rem; }
-
-    [id] { scroll-margin-top: 5rem; }
-    .nowrap { white-space: nowrap; }
-    .wrap { width: min(100% - 3rem, var(--wide)); margin-inline: auto; }
-
-    .icon-sheet { display: none; }
-    .icon {
-      flex: none;
-      width: 1.25rem;
-      height: 1.25rem;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    /* Download buttons: the README's button picture, lifted on hover */
-    .download { display: inline-block; border-radius: 999px; transition: transform .2s ease; }
-    .download img { display: block; }
-    .download:hover { transform: translateY(-2px); }
-
-    /* Header: stays on screen, and offers Download once the big button has scrolled away */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      border-bottom: 1px solid rgb(255 255 255 / .08);
-      background: var(--night);
-    }
-    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4rem; }
-    .wordmark { display: flex; align-items: center; gap: .5rem; color: #fff; font-weight: 700; text-decoration: none; }
-    .wordmark .icon { width: 1.375rem; height: 1.375rem; color: var(--glow); }
-    .site-header nav { display: flex; align-items: center; gap: 1.75rem; font-size: .9375rem; }
-    .site-header nav a { color: var(--on-night); text-decoration: none; }
-    .site-header nav a:hover { color: #fff; }
-    .site-header .header-download {
-      padding: .4rem 1rem;
-      border-radius: 999px;
-      background: linear-gradient(#3B82F6, #1D4ED8);
-      color: #fff;
-      font-weight: 600;
-      visibility: hidden;
-      opacity: 0;
-      transform: translateY(-4px);
-      transition: opacity .2s ease, transform .2s ease, visibility .2s;
-    }
-    .show-download .header-download { visibility: visible; opacity: 1; transform: none; }
-
-    /* Hero: an evening room. --light (0 dark … 1 bright) is set by the demo below. */
-    .hero {
-      --light: .7;
-      position: relative;
-      isolation: isolate;
-      overflow: hidden;
-      background: linear-gradient(var(--night), var(--night-end));
-      color: var(--on-night);
-      text-align: center;
-    }
-    .hero::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: radial-gradient(48rem 26rem at 50% 78%, rgb(251 191 36 / .3), rgb(251 191 36 / 0) 70%);
-      opacity: calc(.2 + .8 * var(--light));
-    }
-    .hero-inner { padding-block: clamp(2.5rem, 5vw, 3.5rem) clamp(3rem, 6vw, 4.5rem); }
-    .hero h1 {
-      max-width: 15em;
-      margin-inline: auto;
-      color: #fff;
-      font-size: clamp(2.5rem, 1.2rem + 4vw, 3.75rem);
-      font-weight: 800;
-      line-height: 1.04;
-      letter-spacing: -.035em;
-    }
-    .lead { max-width: 36rem; margin: 1.25rem auto 0; font-size: clamp(1.125rem, 1rem + .5vw, 1.3125rem); line-height: 1.5; }
-    .downloads { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; }
-    .hero .downloads { margin-top: 2rem; }
-    .hero .download img, .closing .download img { filter: drop-shadow(0 0 28px rgb(59 130 246 / .55)); }
-    .reassurance { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.5rem; margin-top: 1.25rem; padding: 0; list-style: none; font-size: .9375rem; }
-    .reassurance li { display: flex; align-items: center; gap: .4rem; margin: 0; }
-    .reassurance .icon { color: var(--ok); }
-    .version { margin-top: .75rem; color: var(--on-night-muted); font-size: .875rem; }
-    .version + .version { margin-top: .25rem; }
-    .version a { color: var(--on-night); }
-
-    /* Live demo: the README's top picture, with the room's light under your control */
-    .demo { max-width: 62rem; margin: clamp(2rem, 4vw, 2.5rem) auto 0; }
-    .scene { display: block; width: 100%; height: auto; }
-    .scene .dim { fill: #1E1A14; opacity: clamp(0, calc((.75 - var(--light)) * 1.2), .85); }
-    .scene .level { transform: scaleX(calc(.1 + .85 * var(--light))); transform-box: fill-box; transform-origin: left center; }
-    .scene .sun { opacity: clamp(0, calc((var(--light) - .3) * 2.5), 1); }
-    .scene .moon, .scene .stars { opacity: clamp(0, calc((.7 - var(--light)) * 2.5), 1); }
-    .readouts { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; margin-top: 1rem; }
-    .readouts p {
-      padding: .3rem .9rem;
-      border: 1px solid rgb(251 191 36 / .5);
-      border-radius: 999px;
-      background: rgb(251 191 36 / .14);
-      font-size: .9375rem;
-    }
-    .readouts strong { color: #FDE68A; font-variant-numeric: tabular-nums; }
-    .light-control {
-      display: flex;
-      align-items: center;
-      gap: .875rem;
-      width: min(100%, 26rem);
-      margin: 1.75rem auto 0;
-      padding: .75rem 1.125rem;
-      border: 1px solid rgb(255 255 255 / .12);
-      border-radius: 999px;
-      background: rgb(255 255 255 / .06);
-    }
-    .light-control .icon:first-child { color: var(--on-night); }
-    .light-control .icon:last-child { color: var(--glow); }
-    .light-control input { flex: 1; min-width: 0; margin: 0; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
-    .light-control input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, #334155, var(--glow)); }
-    .light-control input::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, #334155, var(--glow)); }
-    .light-control input::-webkit-slider-thumb {
-      width: 22px;
-      height: 22px;
-      margin-top: -8px;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 0 0 5px rgb(251 191 36 / .3), 0 2px 6px rgb(0 0 0 / .4);
-      -webkit-appearance: none;
-      appearance: none;
-    }
-    .light-control input::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-      border: 0;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 0 0 5px rgb(251 191 36 / .3), 0 2px 6px rgb(0 0 0 / .4);
-    }
-    .light-control input:focus-visible { outline: 2px solid #93C5FD; outline-offset: 8px; }
-    .demo figcaption { margin-top: .75rem; color: var(--on-night-muted); font-size: .9375rem; }
-
-    /* Sections: heading on the left, text on the right, pictures across both */
-    .section, .step {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure));
-      column-gap: 4rem;
-      align-items: baseline;
-    }
-    .section { margin-block: clamp(5rem, 10vw, 7.5rem); }
-    .section > h2 { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem); line-height: 1.15; letter-spacing: -.02em; }
-    .prose { grid-column: 2; }
-    .prose > * + * { margin-top: 1.25rem; }
-    .wide { display: block; width: 100%; grid-column: 1 / -1; }
-    .section > .wide, .step > .wide { margin-top: 2.5rem; }
-    .wide + .prose { margin-top: 2.5rem; }
-    .statement { color: var(--ink); font-size: clamp(1.375rem, 1.1rem + .8vw, 1.625rem); font-weight: 600; line-height: 1.35; letter-spacing: -.01em; }
-
-    /* Full-width bands break the page into chapters */
-    .band { padding-block: clamp(4.5rem, 9vw, 7rem); }
-    .band > .section { margin-block: 0; }
-    .band-mist { background: var(--mist); }
-    .band-night { background: linear-gradient(var(--night), var(--night-end)); color: var(--on-night); }
-    .band-night :is(h2, h3, strong) { color: #fff; }
-    .band-night a { color: var(--glow); }
-
-    /* Lightweight and simple */
-    .lightweight-band { position: relative; isolation: isolate; }
-    .lightweight-band::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: radial-gradient(32rem 22rem at 18% 45%, rgb(251 191 36 / .14), rgb(251 191 36 / 0) 70%);
-    }
-    .lightweight { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 3rem 4rem; align-items: start; }
-    .lightweight h2 { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem); line-height: 1.15; letter-spacing: -.02em; }
-    .lightweight-lead { margin-top: 1rem; }
-    .size { margin-top: 2.5rem; color: var(--glow); line-height: 1; }
-    .size span { display: block; }
-    .size-about { font-size: 1rem; font-weight: 600; }
-    .size-number { margin-top: .25rem; font-size: clamp(4rem, 2rem + 6vw, 6.5rem); font-weight: 800; letter-spacing: -.04em; text-shadow: 0 0 40px rgb(251 191 36 / .35); }
-    .size-label { margin-top: .75rem; color: var(--on-night); font-size: 1rem; line-height: 1.5; }
-    .features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 2.5rem; padding: 0; list-style: none; }
-    .features li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: 1rem; margin: 0; }
-    .features h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
-    .features p { margin-top: .25rem; font-size: 1rem; line-height: 1.55; }
-    .feature-icon {
-      display: grid;
-      place-items: center;
-      width: 2.75rem;
-      height: 2.75rem;
-      border: 1px solid rgb(251 191 36 / .3);
-      border-radius: 12px;
-      background: rgb(251 191 36 / .12);
-      color: var(--glow);
-    }
-
-    /* What you need */
-    .needs { padding: 0; list-style: none; }
-    .needs li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 1rem; margin: 0; }
-    .needs li + li { margin-top: 1.25rem; }
-    .need-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 10px; background: #EFF6FF; color: var(--link); }
-
-    .callout { padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--mist); font-size: 1rem; }
-    .callout-important { border-color: #FDE68A; background: #FFFBEB; }
-    .callout-tip { border-color: #BBF7D0; background: #F0FDF4; }
-
-    /* Install: a strip that shows the whole path, then the steps */
-    .stepper { display: flex; padding: 0; list-style: none; }
-    .stepper li { position: relative; flex: 1; margin: 0; font-size: .875rem; line-height: 1.35; text-align: center; }
-    .stepper li + li::before {
-      content: "";
-      position: absolute;
-      top: .8125rem;
-      left: calc(-50% + 1.25rem);
-      right: calc(50% + 1.25rem);
-      height: 2px;
-      border-radius: 1px;
-      background: var(--amber);
-      opacity: .45;
-    }
-    .stepper a { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding-inline: .25rem; color: var(--text); text-decoration: none; }
-    .stepper a:hover { color: var(--ink); text-decoration: underline; }
-    .steps { grid-column: 1 / -1; margin-top: 3.5rem; padding: 0; list-style: none; }
-    .step + .step { margin-top: 3.5rem; }
-    .step > h3 { display: flex; align-items: baseline; gap: .75rem; font-size: 1.3125rem; line-height: 1.3; font-weight: 600; }
-    .step-number {
-      flex: none;
-      display: inline-grid;
-      place-items: center;
-      width: 1.75rem;
-      height: 1.75rem;
-      border-radius: 50%;
-      background: var(--amber);
-      color: var(--ink);
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    /* Terminal commands */
-    .code { border: 1px solid var(--line); border-radius: 12px; background: var(--mist); overflow: hidden; }
-    .code-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 2.5rem;
-      padding-inline: 1rem .375rem;
-      border-bottom: 1px solid var(--line);
-      color: var(--muted);
-      font-size: .875rem;
-    }
-    .code pre { padding: 1rem; overflow-x: auto; color: var(--ink); font-size: .9375rem; line-height: 1.7; }
-    .copy { padding: .25rem .625rem; border: 0; border-radius: 6px; background: none; color: var(--link); font: inherit; font-weight: 600; cursor: pointer; }
-    .copy:hover { background: #EFF6FF; }
-    li > .code { margin-top: .75rem; }
-
-    /* Brightness settings, coloured like the lines in the chart */
-    .preset { display: flex; align-items: center; gap: .625rem; }
-    .prose > .code + .preset { margin-top: 2rem; }
-    .prose > .preset + .code { margin-top: .625rem; }
-    .swatch { flex: none; width: .875rem; height: .875rem; border: 3px solid; border-radius: 50%; }
-    .swatch-dimmer { border-color: #F59E0B; }
-    .swatch-never-dark { border-color: #16A34A; }
-    .swatch-same { border-color: #2563EB; }
-
-    /* Questions and other expandable answers */
-    details { border-block: 1px solid var(--line); }
-    .prose > details + details { margin-top: 0; border-top: 0; }
-    details[open] { padding-bottom: 1.25rem; }
-    summary { display: flex; align-items: center; gap: .875rem; padding-block: .875rem; font-weight: 600; cursor: pointer; list-style: none; }
-    summary::-webkit-details-marker { display: none; }
-    summary::before {
-      content: "";
-      flex: none;
-      width: .5rem;
-      height: .5rem;
-      border-right: 2px solid var(--muted);
-      border-bottom: 2px solid var(--muted);
-      transform: rotate(-45deg);
-    }
-    details[open] > summary::before { transform: rotate(45deg); }
-    details > summary ~ * { margin-top: .875rem; }
-    details > summary + * { margin-top: 0; }
-
-    /* Closing call to action and footer, back in the evening room */
-    .closing { position: relative; isolation: isolate; text-align: center; }
-    .closing::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: radial-gradient(40rem 22rem at 50% 62%, rgb(251 191 36 / .26), rgb(251 191 36 / 0) 70%);
-    }
-    .closing h2 { max-width: 12em; margin-inline: auto; font-size: clamp(2.25rem, 1rem + 4.5vw, 3.75rem); font-weight: 800; line-height: 1.05; letter-spacing: -.035em; }
-    .closing .downloads { margin-top: 2.25rem; }
-    .closing p { max-width: 34rem; margin: 1.25rem auto 0; }
-    .closing .beta-note { margin-top: 1rem; color: var(--on-night-muted); font-size: .875rem; }
-    .site-footer { padding-block: 2.5rem 3.5rem; border-top: 1px solid rgb(255 255 255 / .08); background: var(--night-end); color: var(--on-night-muted); font-size: .875rem; text-align: center; }
-    .site-footer a { color: var(--on-night); }
-    .site-footer p { max-width: 42rem; margin-inline: auto; }
-    .site-footer p + p { margin-top: .5rem; }
-    .site-footer .sign-off { margin-top: 1.5rem; color: #fff; font-size: 1rem; font-weight: 600; }
-
-    @media (max-width: 60rem) {
-      .nav-section { display: none; }
-    }
-
-    @media (max-width: 52rem) {
-      .section, .step, .lightweight { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
-      .prose { grid-column: 1; }
-      .lightweight { row-gap: 3rem; }
-    }
-
-    @media (max-width: 40rem) {
-      .features { grid-template-columns: minmax(0, 1fr); }
-    }
-
-    @media (max-width: 30rem) {
-      .nav-github, .stepper, .scene .follows-label { display: none; }
-      .header-inner { gap: .75rem; }
-      .wordmark { font-size: 1rem; }
-      .site-header .header-download { padding-inline: .8rem; }
-      .code pre { font-size: .875rem; }
-      :not(pre) > code { white-space: normal; }
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      html { scroll-behavior: smooth; }
-      summary::before { transition: transform .15s ease; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .download, .site-header .header-download { transition: none; }
-      .download:hover { transform: none; }
-    }
-  </style>
+  <link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <svg class="icon-sheet" aria-hidden="true">
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15A8 8 0 1 1 9 4a6.5 6.5 0 0 0 11 11z"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".16" stroke="none"/><path d="M7.5 12.5l3 3 6-6.5"/></symbol>
-    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 10.5 10.5 5 19 5c0 8.5-5.5 14-14 14z"/><path d="M5 19l7.5-7.5"/></symbol>
-    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 12s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></symbol>
-    <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/></symbol>
-    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v4M15 3v4M7 7h10v3a5 5 0 0 1-10 0z"/><path d="M12 15v6"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-2.9 8.3-7 10-4.1-1.7-7-5.4-7-10V6z"/></symbol>
-    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></symbol>
-    <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 7l-5 5 5 5M15.5 7l5 5-5 5"/></symbol>
-    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2 19h20"/></symbol>
-    <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18"/></symbol>
-    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></symbol>
-  </svg>
-
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="wordmark" href="./"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>DellBrightnessBridge</a>
+      <a class="wordmark" href="./"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-sun"/></svg>DellBrightnessBridge</a>
       <nav aria-label="Main">
         <a class="nav-section" href="#how-it-works">How it works</a>
         <a class="nav-section" href="#install">Install</a>
@@ -449,9 +44,9 @@
           <a class="download download-windows" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/1.1.0-beta.1/DellBrightnessBridge-Windows.zip"><img src="images/download-button-windows.svg" width="366" height="74" alt="Download the DellBrightnessBridge beta for Windows"></a>
         </div>
         <ul class="reassurance">
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Free and open source</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>No admin password</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Removes with one paste</li>
+          <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-check"/></svg>Free and open source</li>
+          <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-check"/></svg>No admin password</li>
+          <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-check"/></svg>Removes with one paste</li>
         </ul>
         <p class="version">Version 1.0.0 for macOS 12 or later, on Intel and Apple silicon. <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/latest">All releases</a></p>
         <p class="version">Windows beta 1.1.0-beta.1 for Windows 10 or 11, 64-bit, not yet tested on a real device. <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/WINDOWS.md">Windows install steps</a></p>
@@ -519,9 +114,9 @@
             <p>Dell <strong data-brightness>70%</strong></p>
           </div>
           <div class="light-control">
-            <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#i-moon"/></svg>
             <input id="room-light" type="range" min="0" max="100" value="70" aria-label="Room light" aria-valuetext="Both screens at 70%">
-            <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#i-sun"/></svg>
           </div>
           <figcaption>Drag to change the room's light. Your MacBook adjusts, and your Dell follows.</figcaption>
         </figure>
@@ -582,35 +177,35 @@
         </div>
         <ul class="features">
           <li>
-            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg></span>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-leaf"/></svg></span>
             <div><h3>Light</h3><p>About 100 KB to download and under 400 KB on your Mac. It sleeps until the brightness changes, so it uses next to no processing power.</p></div>
           </li>
           <li>
-            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-eye-off"/></svg></span>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-eye-off"/></svg></span>
             <div><h3>Invisible</h3><p>No window, no menu bar icon, no Dock icon. It starts by itself when you log in.</p></div>
           </li>
           <li>
-            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></span>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-sun"/></svg></span>
             <div><h3>Nothing to configure</h3><p>It follows Apple's own auto-brightness, so there's no second set of rules to tune. One optional setting adjusts the Dell if it looks brighter or dimmer than your MacBook.</p></div>
           </li>
           <li>
-            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg></span>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-box"/></svg></span>
             <div><h3>Easy to add and remove</h3><p>It installs two files in your home folder and needs no admin password. One paste in Terminal removes both.</p></div>
           </li>
           <li>
-            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg></span>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-plug"/></svg></span>
             <div><h3>No Dell software needed</h3><p>It talks to the monitor through the display cable, using the monitor's built-in control channel (DDC/CI).</p></div>
           </li>
           <li>
-            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-shield"/></svg></span>
             <div><h3>Gentle on your monitor</h3><p>It skips repeated values and limits how often it changes the monitor's settings.</p></div>
           </li>
           <li>
-            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg></span>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-chip"/></svg></span>
             <div><h3>One download</h3><p>For Intel and Apple silicon Macs running macOS 12 or later.</p></div>
           </li>
           <li>
-            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></span>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-code"/></svg></span>
             <div><h3>Free and open source</h3><p>About 540 lines of Swift with no third-party libraries, so anyone can read every line.</p></div>
           </li>
         </ul>
@@ -622,15 +217,15 @@
       <div class="prose">
         <ul class="needs">
           <li>
-            <span class="need-icon"><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg></span>
+            <span class="need-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-laptop"/></svg></span>
             <span>A <strong>MacBook</strong> with its lid open. Its light sensor and screen lead the way.</span>
           </li>
           <li>
-            <span class="need-icon"><svg class="icon" aria-hidden="true"><use href="#i-window"/></svg></span>
+            <span class="need-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-window"/></svg></span>
             <span><strong>macOS 12 Monterey or newer</strong>, on an Intel or Apple silicon Mac.</span>
           </li>
           <li>
-            <span class="need-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></span>
+            <span class="need-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-monitor"/></svg></span>
             <span>A <strong>Dell monitor</strong> connected <strong>straight to the Mac</strong> with a USB-C or DisplayPort cable. Docks and adapters that use DisplayLink don't work, and neither does the HDMI port on M1-generation MacBook Pros.</span>
           </li>
         </ul>
@@ -857,91 +452,6 @@ rm ~/Library/LaunchAgents/com.local.dellbrightnessd.plist ~/.local/bin/dellbrigh
     </div>
   </footer>
 
-  <script>
-    // Live demo. The slider sets the room's light; the MacBook's brightness follows it, and the Dell copies the MacBook.
-    const hero = document.querySelector(".hero");
-    const slider = document.querySelector("#room-light");
-    const readouts = document.querySelectorAll("[data-brightness]");
-
-    function showLight(light) {
-      const percent = Math.round(10 + light * 85);
-      hero.style.setProperty("--light", light);
-      readouts.forEach((readout) => (readout.textContent = `${percent}%`));
-      slider.value = Math.round(light * 100);
-      slider.setAttribute("aria-valuetext", `Both screens at ${percent}%`);
-    }
-
-    let introRunning = false;
-    slider.addEventListener("input", () => {
-      introRunning = false;
-      showLight(slider.value / 100);
-    });
-    showLight(slider.value / 100);
-
-    // The first time the demo comes into view, the room gets dark, then bright, then settles: under five seconds, once.
-    const intro = [[0, 0.7], [1600, 0.12], [3400, 0.95], [4800, 0.7]];
-
-    function lightAt(ms) {
-      for (let i = 1; i < intro.length; i++) {
-        const [startMs, from] = intro[i - 1];
-        const [endMs, to] = intro[i];
-        if (ms < endMs) {
-          const progress = Math.max(0, ms - startMs) / (endMs - startMs);
-          return from + (to - from) * (1 - Math.cos(Math.PI * progress)) / 2;
-        }
-      }
-      return intro[intro.length - 1][1];
-    }
-
-    function playIntro() {
-      introRunning = true;
-      const start = performance.now();
-      requestAnimationFrame(function frame(now) {
-        if (!introRunning) return;
-        const elapsed = now - start;
-        showLight(lightAt(elapsed));
-        if (elapsed < 4800) requestAnimationFrame(frame);
-        else introRunning = false;
-      });
-    }
-
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      new IntersectionObserver((entries, observer) => {
-        if (entries[0].isIntersecting) {
-          observer.disconnect();
-          playIntro();
-        }
-      }, { threshold: 0.5 }).observe(document.querySelector(".scene"));
-    }
-
-    // The header's Download button appears once the big ones have scrolled out of view.
-    // It downloads the Mac version, or the Windows beta for visitors on Windows.
-    const header = document.querySelector(".site-header");
-    new IntersectionObserver(([entry]) => header.classList.toggle("show-download", !entry.isIntersecting))
-      .observe(document.querySelector(".hero .downloads"));
-    if (navigator.userAgent.includes("Windows")) {
-      header.querySelector(".header-download").href = document.querySelector(".download-windows").href;
-    }
-
-    // Every command on this page is pasted into Terminal, so each box gets a Copy button.
-    for (const box of document.querySelectorAll(".code")) {
-      const code = box.querySelector("code");
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "copy";
-      button.textContent = "Copy";
-      button.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(code.textContent);
-          button.textContent = "Copied";
-        } catch {
-          getSelection().selectAllChildren(code);
-          button.textContent = "Press ⌘C";
-        }
-        setTimeout(() => (button.textContent = "Copy"), 2000);
-      });
-      box.querySelector(".code-bar").append(button);
-    }
-  </script>
+  <script src="site.js"></script>
 </body>
 </html>
