@@ -6,6 +6,7 @@
 #
 # Running it again replaces the installed copy, for example to change the curve.
 
+$ErrorActionPreference = 'Stop'
 $name = 'DellBrightnessBridge'
 $source = Join-Path $PSScriptRoot 'dellbrightnessd.exe'
 $folder = Join-Path $env:LOCALAPPDATA "Programs\$name"
@@ -37,12 +38,13 @@ if ((Invoke-Program $source ($options + '--check')) -ne 0) { exit 1 }  # stops h
 
 $running = Get-Process dellbrightnessd -ErrorAction SilentlyContinue
 if ($running) {
-    $running | Stop-Process -Force
-    $running | Wait-Process
+    $running | Stop-Process -Force -ErrorAction SilentlyContinue
+    $running | Wait-Process -ErrorAction SilentlyContinue
 }
 
 New-Item -ItemType Directory -Force $folder | Out-Null
 Copy-Item $source $binary -Force
+if (-not (Test-Path $runKey)) { New-Item $runKey | Out-Null }  # a new user profile may not have it yet
 Set-ItemProperty $runKey -Name $name -Value (Join-Arguments (@($binary) + $options))
 
 if ($options) { Start-Process $binary -ArgumentList $options } else { Start-Process $binary }
