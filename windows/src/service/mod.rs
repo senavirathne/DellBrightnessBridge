@@ -101,15 +101,27 @@ fn follow(curve: BrightnessCurve, events: Receiver<Event>) {
     let mut sync = BrightnessSync::new(displays, curve, log::note);
     sync.refresh(now());
     loop {
-        let event = match sync.retry_at() {
+        let received = match sync.retry_at() {
             Some(at) => events.recv_timeout(Duration::from_secs_f64((at - now()).max(0.0))),
             None => events.recv().map_err(|_| RecvTimeoutError::Disconnected),
         };
-        match event {
-            Ok(Event::BuiltInChanged) => sync.refresh(now()),
-            Ok(Event::DisplaysChanged) => sync.displays_changed(now()),
-            Err(RecvTimeoutError::Timeout) => sync.retry(now()),
+        let first = match received {
+            Ok(event) => event,
+            Err(RecvTimeoutError::Timeout) => {
+                sync.retry(now());
+                continue;
+            }
             Err(RecvTimeoutError::Disconnected) => return,
+        };
+        // One refresh covers a burst of events, since it reads the brightness afresh.
+        let mut displays_changed = matches!(first, Event::DisplaysChanged);
+        for event in events.try_iter() {
+            displays_changed |= matches!(event, Event::DisplaysChanged);
+        }
+        if displays_changed {
+            sync.displays_changed(now());
+        } else {
+            sync.refresh(now());
         }
     }
 }
