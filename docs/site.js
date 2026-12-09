@@ -1,4 +1,6 @@
-// Live demo. The slider sets the room's light; the MacBook's brightness follows it, and the Dell copies the MacBook.
+// Shared by index.html (Mac) and windows.html.
+
+// Live demo. The slider sets the room's light; the laptop's brightness follows it, and the Dell copies the laptop.
 const hero = document.querySelector(".hero");
 const slider = document.querySelector("#room-light");
 const readouts = document.querySelectorAll("[data-brightness]");
@@ -55,7 +57,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
 }
 
 // The header's Download button appears once the big ones have scrolled out of view.
-// It downloads the Mac version, or the Windows beta for visitors on Windows.
+// Visitors on Windows get the Windows beta from it, on either page.
 const header = document.querySelector(".site-header");
 new IntersectionObserver(([entry]) => header.classList.toggle("show-download", !entry.isIntersecting))
   .observe(document.querySelector(".hero .downloads"));
@@ -63,7 +65,8 @@ if (navigator.userAgent.includes("Windows")) {
   header.querySelector(".header-download").href = document.querySelector(".download-windows").href;
 }
 
-// Every command on this page is pasted into Terminal, so each box gets a Copy button.
+// Every command is pasted into Terminal or PowerShell, so each box gets a Copy button.
+const copyKeys = navigator.userAgent.includes("Mac") ? "⌘C" : "Ctrl+C";
 for (const box of document.querySelectorAll(".code")) {
   const code = box.querySelector("code");
   const button = document.createElement("button");
@@ -76,7 +79,7 @@ for (const box of document.querySelectorAll(".code")) {
       button.textContent = "Copied";
     } catch {
       getSelection().selectAllChildren(code);
-      button.textContent = "Press ⌘C";
+      button.textContent = `Press ${copyKeys}`;
     }
     setTimeout(() => (button.textContent = "Copy"), 2000);
   });

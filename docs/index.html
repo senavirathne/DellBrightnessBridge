@@ -26,7 +26,7 @@
       <nav aria-label="Main">
         <a class="nav-section" href="#how-it-works">How it works</a>
         <a class="nav-section" href="#install">Install</a>
-        <a class="nav-section" href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/WINDOWS.md">Windows</a>
+        <a class="nav-section" href="windows.html">Windows</a>
         <a class="nav-section" href="#questions">Questions</a>
         <a class="nav-github" href="https://github.com/senavirathne/DellBrightnessBridge">GitHub</a>
         <a class="header-download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz">Download</a>
@@ -37,7 +37,7 @@
   <main>
     <section class="hero">
       <div class="wrap hero-inner">
-        <h1>Your Dell follows your MacBook's <span class="nowrap">auto-brightness.</span> That's all it does.</h1>
+        <h1>Your Dell follows your MacBook's <span class="nowrap">auto-brightness.</span> <span class="punchline">That's all it does.</span></h1>
         <p class="lead">About 100 KB to download. No window, no menu bar icon, nothing to configure. It sleeps in the background and wakes only when your MacBook's brightness changes.</p>
         <div class="downloads">
           <a class="download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="images/download-button.svg" width="300" height="74" alt="Download DellBrightnessBridge for Mac"></a>
@@ -49,7 +49,7 @@
           <li><svg class="icon" aria-hidden="true"><use href="icons.svg#i-check"/></svg>Removes with one paste</li>
         </ul>
         <p class="version">Version 1.0.0 for macOS 12 or later, on Intel and Apple silicon. <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/latest">All releases</a></p>
-        <p class="version">Windows beta 1.1.0-beta.1 for Windows 10 or 11, 64-bit, not yet tested on a real device. <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/WINDOWS.md">Windows install steps</a></p>
+        <p class="version">Windows beta 1.1.0-beta.1 for Windows 10 or 11, 64-bit, not yet tested on a real device. <a href="windows.html#install">Windows install steps</a></p>
 
         <figure class="demo">
           <!-- The MacBook and Dell from images/hero.svg. CSS dims them with --light. -->
@@ -229,7 +229,7 @@
             <span>A <strong>Dell monitor</strong> connected <strong>straight to the Mac</strong> with a USB-C or DisplayPort cable. Docks and adapters that use DisplayLink don't work, and neither does the HDMI port on M1-generation MacBook Pros.</span>
           </li>
         </ul>
-        <p class="callout"><strong>Note:</strong> Tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro only. Apple silicon Macs and the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/WINDOWS.md">Windows beta</a> are supported in the code but not yet tested on real devices. iMacs and other monitors with DDC/CI may work too, but haven't been tested. Tried another setup? <a href="https://github.com/senavirathne/DellBrightnessBridge/issues">Tell us how it went</a>.</p>
+        <p class="callout"><strong>Note:</strong> Tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro only. Apple silicon Macs and the <a href="windows.html">Windows beta</a> are supported in the code but not yet tested on real devices. iMacs and other monitors with DDC/CI may work too, but haven't been tested. Tried another setup? <a href="https://github.com/senavirathne/DellBrightnessBridge/issues">Tell us how it went</a>.</p>
       </div>
     </section>
 
@@ -376,7 +376,7 @@ xattr -cr .
         </details>
         <details>
           <summary>Does it work with my monitor, my Apple silicon Mac or Windows?</summary>
-          <p>It has been tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro only. Apple silicon support and the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/WINDOWS.md">Windows beta</a> are built in but not yet tested on real devices. iMacs and other monitors with DDC/CI may work too. If you try one, please <a href="https://github.com/senavirathne/DellBrightnessBridge/issues">share how it went</a>.</p>
+          <p>It has been tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro only. Apple silicon support and the <a href="windows.html">Windows beta</a> are built in but not yet tested on real devices. iMacs and other monitors with DDC/CI may work too. If you try one, please <a href="https://github.com/senavirathne/DellBrightnessBridge/issues">share how it went</a>.</p>
         </details>
         <details>
           <summary>How is it different from apps like MonitorControl or Lunar?</summary>
@@ -438,7 +438,7 @@ rm ~/Library/LaunchAgents/com.local.dellbrightnessd.plist ~/.local/bin/dellbrigh
           <a class="download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="images/download-button.svg" width="300" height="74" alt="Download DellBrightnessBridge for Mac"></a>
           <a class="download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/1.1.0-beta.1/DellBrightnessBridge-Windows.zip"><img src="images/download-button-windows.svg" width="366" height="74" alt="Download the DellBrightnessBridge beta for Windows"></a>
         </div>
-        <p class="beta-note">The Windows version is a beta, not yet tested on a real device: see the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/WINDOWS.md">Windows page</a> before installing.</p>
+        <p class="beta-note">The Windows version is a beta, not yet tested on a real device: see the <a href="windows.html">Windows page</a> before installing.</p>
         <p>Free, about 100 KB, and gone with one paste if it's not for you.</p>
         <p>If it saves you a few trips to the monitor buttons, give it a ⭐ on <a href="https://github.com/senavirathne/DellBrightnessBridge">GitHub</a> and share it with a colleague who has the same setup.</p>
       </div>
