@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="docs/images/download-button.svg" alt="Download DellBrightnessBridge for Mac" width="300"></a>
-  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.1.0-beta.1/DellBrightnessBridge-Windows.zip"><img src="docs/images/download-button-windows.svg" alt="Download the DellBrightnessBridge beta for Windows" width="366"></a>
+  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/1.1.0-beta.1/DellBrightnessBridge-Windows.zip"><img src="docs/images/download-button-windows.svg" alt="Download the DellBrightnessBridge beta for Windows" width="366"></a>
 </p>
 
 <p align="center">
@@ -305,7 +305,7 @@ rm ~/Library/LaunchAgents/com.local.dellbrightnessd.plist ~/.local/bin/dellbrigh
 
 <p align="center">
   <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="docs/images/download-button.svg" alt="Download DellBrightnessBridge for Mac" width="300"></a>
-  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.1.0-beta.1/DellBrightnessBridge-Windows.zip"><img src="docs/images/download-button-windows.svg" alt="Download the DellBrightnessBridge beta for Windows" width="366"></a>
+  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/1.1.0-beta.1/DellBrightnessBridge-Windows.zip"><img src="docs/images/download-button-windows.svg" alt="Download the DellBrightnessBridge beta for Windows" width="366"></a>
 </p>
 
 <p align="center">
