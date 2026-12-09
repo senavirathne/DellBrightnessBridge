@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DellBrightnessBridge: your Dell follows your MacBook's auto-brightness</title>
+  <meta name="description" content="A lightweight macOS background service that makes your Dell monitor follow your MacBook's automatic brightness. About 100 KB, no window or menu bar icon, nothing to configure. Free and open source.">
+  <link rel="canonical" href="https://senavirathne.github.io/DellBrightnessBridge/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://senavirathne.github.io/DellBrightnessBridge/">
+  <meta property="og:title" content="DellBrightnessBridge">
+  <meta property="og:description" content="The lightweight way to make your Dell follow your MacBook's auto-brightness. About 100 KB, no window, nothing to configure.">
+  <meta property="og:image" content="https://senavirathne.github.io/DellBrightnessBridge/images/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="A MacBook and a Dell monitor at the same brightness. The Dell follows the MacBook automatically.">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    /* Colours and fonts come from the pictures in images/, so the page and pictures match. */
+    :root {
+      --ink: #0F172A;
+      --text: #334155;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --mist: #F8FAFC;
+      --link: #1D4ED8;
+      --focus: #2563EB;
+      --amber: #F59E0B;
+      --night: #0B1224;
+      --night-end: #1A2848;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Helvetica Neue", Arial, sans-serif;
+      --mono: "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+      --wide: 70rem;
+      --measure: 40rem;
+      color-scheme: light;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #fff;
+      color: var(--text);
+      font: 1.125rem/1.6 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, p, ul, ol, pre { margin: 0; }
+    h1, h2, h3, strong, summary { color: var(--ink); }
+    h1, h2 { font-weight: 700; text-wrap: balance; }
+    p, li { text-wrap: pretty; }
+
+    a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+
+    img { max-width: 100%; height: auto; }
+    code { font-family: var(--mono); }
+    :not(pre) > code { padding: .1em .35em; border-radius: 6px; background: #F1F5F9; color: var(--ink); font-size: .875em; white-space: nowrap; }
+
+    ul, ol { padding-left: 1.25rem; }
+    ul { list-style-type: disc; }
+    li + li { margin-top: .5rem; }
+
+    [id] { scroll-margin-top: 1.5rem; }
+    .nowrap { white-space: nowrap; }
+    .wrap { width: min(100% - 3rem, var(--wide)); margin-inline: auto; }
+
+    /* Header */
+    .site-header { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-block: 1.5rem; }
+    .wordmark { color: var(--ink); font-weight: 700; text-decoration: none; }
+    .site-header nav { display: flex; gap: 1.75rem; font-size: 1rem; }
+    .site-header nav a { color: var(--text); text-decoration: none; }
+    .site-header nav a:hover { color: var(--ink); text-decoration: underline; }
+
+    /* Hero */
+    .hero { padding-top: clamp(2.5rem, 7vw, 5.5rem); }
+    .hero h1 { max-width: 14em; font-size: clamp(2.25rem, 1rem + 4.5vw, 3.75rem); line-height: 1.05; letter-spacing: -.03em; }
+    .lead { max-width: var(--measure); margin-top: 1.5rem; color: #475569; font-size: 1.3125rem; line-height: 1.5; }
+    .download { display: inline-block; border-radius: 999px; }
+    .download img { display: block; }
+    /* The button picture leaves room for its shadow; this lines the button up with the text. */
+    .hero .download { margin: 2.25rem 0 0 -9px; }
+    .meta { margin-top: .75rem; color: var(--muted); font-size: .875rem; }
+    .wide { display: block; width: 100%; grid-column: 1 / -1; }
+    .hero .wide { margin-top: clamp(3rem, 6vw, 4.5rem); }
+
+    /* Sections: heading on the left, text on the right, pictures across both. */
+    .section, .step {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure));
+      column-gap: 4rem;
+      align-items: baseline;
+    }
+    .section { margin-block: clamp(5rem, 10vw, 8rem); }
+    .section > h2 { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem); line-height: 1.15; letter-spacing: -.02em; }
+    .prose { grid-column: 2; }
+    .prose > * + * { margin-top: 1.25rem; }
+    .section > .wide, .step > .wide { margin-top: 2.5rem; }
+    .wide + .prose { margin-top: 2.5rem; }
+
+    .features { padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+    .features > li { margin: 0; padding-block: 1rem; border-top: 1px solid var(--line); }
+
+    .callout { padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--mist); font-size: 1rem; }
+    .callout-important { border-color: #FDE68A; background: #FFFBEB; }
+    .callout-tip { border-color: #BBF7D0; background: #F0FDF4; }
+
+    /* Install steps */
+    .steps { grid-column: 1 / -1; margin-top: 3.5rem; padding: 0; list-style: none; }
+    .step + .step { margin-top: 3.5rem; }
+    .step > h3 { display: flex; align-items: baseline; gap: .75rem; font-size: 1.3125rem; line-height: 1.3; font-weight: 600; }
+    .step-number {
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 50%;
+      background: var(--amber);
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    /* Terminal commands */
+    .code { border: 1px solid var(--line); border-radius: 12px; background: var(--mist); overflow: hidden; }
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 2.5rem;
+      padding-inline: 1rem .375rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .875rem;
+    }
+    .code pre { padding: 1rem; overflow-x: auto; color: var(--ink); font-size: .9375rem; line-height: 1.7; }
+    .copy { padding: .25rem .625rem; border: 0; border-radius: 6px; background: none; color: var(--link); font: inherit; font-weight: 600; cursor: pointer; }
+    .copy:hover { background: #EFF6FF; }
+    li > .code { margin-top: .75rem; }
+
+    /* Brightness settings, coloured like the lines in the chart */
+    .preset { display: flex; align-items: center; gap: .625rem; }
+    .prose > .code + .preset { margin-top: 2rem; }
+    .prose > .preset + .code { margin-top: .625rem; }
+    .swatch { flex: none; width: .875rem; height: .875rem; border: 3px solid; border-radius: 50%; }
+    .swatch-dimmer { border-color: #F59E0B; }
+    .swatch-never-dark { border-color: #16A34A; }
+    .swatch-same { border-color: #2563EB; }
+
+    /* Questions and other expandable answers */
+    details { border-block: 1px solid var(--line); }
+    .prose > details + details { margin-top: 0; border-top: 0; }
+    details[open] { padding-bottom: 1.25rem; }
+    summary { display: flex; align-items: center; gap: .875rem; padding-block: .875rem; font-weight: 600; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: "";
+      flex: none;
+      width: .5rem;
+      height: .5rem;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: rotate(-45deg);
+    }
+    details[open] > summary::before { transform: rotate(45deg); }
+    details > summary ~ * { margin-top: .875rem; }
+    details > summary + * { margin-top: 0; }
+
+    /* Closing call to action, lit like the top picture */
+    .closing {
+      padding: clamp(3.5rem, 8vw, 6rem) 1.5rem;
+      border-radius: 1.3rem;
+      background:
+        radial-gradient(circle 26rem at 50% 65%, rgb(251 191 36 / .26), rgb(251 191 36 / 0)),
+        linear-gradient(var(--night), var(--night-end));
+      color: #CBD5E1;
+      text-align: center;
+    }
+    .closing h2 { max-width: 12em; margin-inline: auto; color: #fff; font-size: clamp(2.25rem, 1rem + 4.5vw, 3.75rem); line-height: 1.05; letter-spacing: -.03em; }
+    .closing .download { margin-top: 2.25rem; }
+    .closing p { max-width: 34rem; margin: 1.25rem auto 0; }
+    .closing p a { color: #FBBF24; }
+
+    .site-footer { padding-block: 3rem 4rem; color: var(--muted); font-size: .875rem; text-align: center; }
+    .site-footer p { max-width: 42rem; margin-inline: auto; }
+    .site-footer p + p { margin-top: .5rem; }
+    .site-footer .sign-off { margin-top: 1.5rem; color: var(--ink); font-size: 1rem; font-weight: 600; }
+
+    @media (max-width: 52rem) {
+      .section, .step { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
+      .prose { grid-column: 1; }
+    }
+
+    @media (max-width: 30rem) {
+      .nav-section { display: none; }
+      .code pre { font-size: .875rem; }
+      :not(pre) > code { white-space: normal; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+      summary::before { transition: transform .15s ease; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap site-header">
+    <a class="wordmark" href="./">DellBrightnessBridge</a>
+    <nav aria-label="Main">
+      <a class="nav-section" href="#install">Install</a>
+      <a class="nav-section" href="#questions">Questions</a>
+      <a href="https://github.com/senavirathne/DellBrightnessBridge">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="wrap hero">
+      <h1>Your Dell follows your MacBook's <span class="nowrap">auto-brightness.</span> That's all it does.</h1>
+      <p class="lead">About 100 KB to download. No window, no menu bar icon, nothing to configure. It sleeps in the background and wakes only when your MacBook's brightness changes.</p>
+      <a class="download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="images/download-button.svg" width="300" height="74" alt="Download DellBrightnessBridge for Mac"></a>
+      <p class="meta">Free. Version 1.0.0 for macOS 12 or later, on Intel and Apple silicon. <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/latest">All releases</a></p>
+      <img class="wide" src="images/hero.svg" width="1280" height="640" alt="DellBrightnessBridge: the lightweight way to make your Dell monitor follow your MacBook's automatic brightness">
+    </section>
+
+    <section class="wrap section">
+      <h2>Sound familiar?</h2>
+      <div class="prose">
+        <p>Your MacBook dims and brightens its screen as the light in the room changes. Your Dell monitor doesn't. In the evening it glares next to your dimmed laptop, and on a sunny afternoon it looks washed out. So you reach for the monitor's buttons, again and again.</p>
+        <p><strong>DellBrightnessBridge fixes that.</strong> When macOS adjusts your MacBook's brightness, your Dell follows, all day long.</p>
+      </div>
+      <img class="wide" src="images/day-night.svg" width="1280" height="400" loading="lazy" alt="Left: a sunny afternoon with both screens bright. Right: a late evening with both screens dimmed.">
+    </section>
+
+    <section class="wrap section">
+      <h2>How it works</h2>
+      <div class="prose">
+        <p>It doesn't invent its own brightness rules. It copies what macOS already decides for your MacBook, so both screens change together.</p>
+      </div>
+      <img class="wide" src="images/how-it-works.svg" width="1280" height="340" loading="lazy" alt="Four steps: the room changes, macOS adjusts the MacBook, the bridge works out the Dell's level, and the Dell follows through the display cable">
+    </section>
+
+    <section class="wrap section">
+      <h2>Your brightness keys stay yours</h2>
+      <div class="prose">
+        <p>With the recommended setup, the brightness keys and slider change only your MacBook. When the light in the room changes, both screens follow macOS's automatic brightness.</p>
+        <p>It tells the two apart by speed: your own changes jump in big steps, while automatic ones fade gently. A very slow drag of the slider can look automatic and reach the Dell.</p>
+      </div>
+      <img class="wide" src="images/keys-vs-auto.svg" width="1280" height="460" loading="lazy" alt="Left: pressing a brightness key changes only the MacBook. Right: when the room gets darker, both screens dim together.">
+      <div class="prose">
+        <details>
+          <summary>Want your brightness keys to change the Dell too?</summary>
+          <p>After installing, paste these two lines into Terminal and press <strong>Return</strong>:</p>
+          <div class="code">
+            <div class="code-bar">Terminal</div>
+            <pre><code>cd ~/Downloads/DellBrightnessBridge
+./install.sh</code></pre>
+          </div>
+          <p>To go back, use <code>./install.sh --ignore-manual</code> instead. Each run replaces all previous settings, so include your brightness setting too, for example <code>./install.sh --curve 0:0,0.5:15,1:80</code>.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <h2>Lightweight and simple</h2>
+      <div class="prose">
+        <p>It does one job, so it stays small.</p>
+        <ul class="features">
+          <li><strong>Light.</strong> About 100 KB to download and under 400 KB on your Mac. It sleeps until the brightness changes, so it uses next to no processing power.</li>
+          <li><strong>Invisible.</strong> No window, no menu bar icon, no Dock icon. It starts by itself when you log in.</li>
+          <li><strong>Nothing to configure.</strong> It follows Apple's own auto-brightness, so there's no second set of rules to tune. One optional setting adjusts the Dell if it looks brighter or dimmer than your MacBook.</li>
+          <li><strong>Easy to add and remove.</strong> It installs two files in your home folder and needs no admin password. One paste in Terminal removes both.</li>
+          <li><strong>No Dell software needed.</strong> It talks to the monitor through the display cable, using the monitor's built-in control channel (DDC/CI).</li>
+          <li><strong>Gentle on your monitor.</strong> It skips repeated values and limits how often it changes the monitor's settings.</li>
+          <li><strong>One download for Intel and Apple silicon Macs</strong> running macOS 12 or later.</li>
+          <li><strong>Free and open source.</strong> About 540 lines of Swift with no third-party libraries, so anyone can read every line.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <h2>What you need</h2>
+      <div class="prose">
+        <ul>
+          <li>A <strong>MacBook</strong> with its lid open. Its light sensor and screen lead the way.</li>
+          <li><strong>macOS 12 Monterey or newer</strong>, on an Intel or Apple silicon Mac.</li>
+          <li>A <strong>Dell monitor</strong> connected <strong>straight to the Mac</strong> with a USB-C or DisplayPort cable. Docks and adapters that use DisplayLink don't work, and neither does the HDMI port on M1-generation MacBook Pros.</li>
+        </ul>
+        <p class="callout"><strong>Note:</strong> Tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro. Apple silicon support is built in but not yet tested on hardware, and other monitors with DDC/CI may work too. Tried another setup? <a href="https://github.com/senavirathne/DellBrightnessBridge/issues">Tell us how it went</a>.</p>
+      </div>
+    </section>
+
+    <section class="wrap section" id="install">
+      <h2>Install in 5 steps</h2>
+      <div class="prose">
+        <p>It takes about three minutes. One step uses Terminal, but you only copy and paste.</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step" id="step-1">
+          <h3><span class="step-number">1</span> Download</h3>
+          <div class="prose">
+            <p><a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><strong>Download DellBrightnessBridge (version 1.0.0)</strong></a>. It's free. Your Mac saves <strong>DellBrightnessBridge.tar.gz</strong> in your <strong>Downloads</strong> folder. Some browsers unpack it into a <strong>DellBrightnessBridge</strong> folder for you; that's fine too.</p>
+          </div>
+        </li>
+
+        <li class="step" id="step-2">
+          <h3><span class="step-number">2</span> Check your Dell's settings</h3>
+          <div class="prose">
+            <ul>
+              <li>In the monitor's menu, open <strong>Others</strong> and make sure <strong>DDC/CI</strong> is <strong>On</strong>. This lets your Mac change the monitor's brightness.</li>
+              <li>Using Dell's own app, <strong>Dell Display and Peripheral Manager</strong>? Quit it, or turn off its brightness schedule, automatic brightness and sync. Otherwise the two keep overriding each other.</li>
+            </ul>
+          </div>
+          <img class="wide" src="images/monitor-menu.svg" width="1100" height="560" loading="lazy" alt="The monitor's on-screen menu with Others selected and DDC/CI set to On">
+        </li>
+
+        <li class="step" id="step-3">
+          <h3><span class="step-number">3</span> Turn on auto-brightness on your MacBook</h3>
+          <div class="prose">
+            <p>Open <strong>System Settings → Displays</strong> and turn on <strong>Automatically adjust brightness</strong>. On macOS 12, it's in <strong>System Preferences → Displays</strong>.</p>
+          </div>
+        </li>
+
+        <li class="step" id="step-4">
+          <h3><span class="step-number">4</span> Install with Terminal</h3>
+          <div class="prose">
+            <ol>
+              <li>Open <strong>Terminal</strong>: press <strong>Command + Space</strong>, type <strong>Terminal</strong>, and press <strong>Return</strong>.</li>
+              <li>Copy the five lines below (use the copy button at the top right of the box), paste them into Terminal, and press <strong>Return</strong>.
+                <div class="code">
+                  <div class="code-bar">Terminal</div>
+                  <pre><code>cd ~/Downloads
+tar -xzf DellBrightnessBridge.tar.gz
+cd DellBrightnessBridge
+xattr -cr .
+./install.sh --ignore-manual</code></pre>
+                </div>
+              </li>
+              <li>When you see <strong>Installed.</strong>, you're done. 🎉</li>
+            </ol>
+          </div>
+          <img class="wide" src="images/terminal.svg" width="1100" height="470" loading="lazy" alt="A Terminal window after pasting the five lines. The last line says: Installed. dellbrightnessd is running now and will start at every login.">
+          <div class="prose">
+            <ul>
+              <li>See <strong>Error opening archive</strong>? Your browser already unpacked the download, so that line wasn't needed. The other lines still work.</li>
+              <li>macOS may show a <strong>Background Items Added</strong> notification. That's DellBrightnessBridge registering to start at login.</li>
+            </ul>
+            <p class="callout callout-important"><strong>Important:</strong> The <code>xattr -cr .</code> line tells macOS the downloaded files are OK to run. Only do this with a download you trust, straight from this page.</p>
+            <details>
+              <summary>What do these five lines do?</summary>
+              <ol>
+                <li><code>cd ~/Downloads</code> opens your Downloads folder.</li>
+                <li><code>tar -xzf DellBrightnessBridge.tar.gz</code> unpacks the download.</li>
+                <li><code>cd DellBrightnessBridge</code> opens the unpacked folder.</li>
+                <li><code>xattr -cr .</code> removes the "downloaded from the internet" flag, so macOS lets the files run.</li>
+                <li><code>./install.sh --ignore-manual</code> installs the background service. <code>--ignore-manual</code> keeps your own brightness changes on the MacBook, as recommended.</li>
+              </ol>
+              <p>The installer copies one program into a hidden folder in your home folder and asks macOS to start it at every login. It doesn't need your password.</p>
+            </details>
+            <p class="callout callout-tip"><strong>Tip:</strong> Keep the <strong>DellBrightnessBridge</strong> folder in Downloads. You'll use it to change settings or uninstall. Deleted it? Just download it again.</p>
+          </div>
+        </li>
+
+        <li class="step" id="step-5">
+          <h3><span class="step-number">5</span> Watch it work</h3>
+          <div class="prose">
+            <p>Cover the top edge of your MacBook's screen, around the camera, with your hand for 10 to 20 seconds. Your MacBook dims, and your Dell dims with it. Take your hand away and both brighten again.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="wrap section">
+      <h2>Make the Dell brighter or dimmer</h2>
+      <div class="prose">
+        <p>By default, both screens show the same brightness percentage. Screens differ, so your Dell may look brighter or dimmer than your MacBook. Pick a setting, paste its two lines into Terminal and press <strong>Return</strong>.</p>
+      </div>
+      <img class="wide" src="images/brightness-presets.svg" width="1100" height="520" loading="lazy" alt="Chart of three settings: same as your MacBook, dimmer Dell (never above 80 percent), and never fully dark">
+      <div class="prose">
+        <p class="preset"><span class="swatch swatch-dimmer"></span><span><strong>Dimmer Dell</strong> (never above 80%)</span></p>
+        <div class="code">
+          <div class="code-bar">Terminal</div>
+          <pre><code>cd ~/Downloads/DellBrightnessBridge
+./install.sh --curve 0:0,0.5:15,1:80 --ignore-manual</code></pre>
+        </div>
+        <p class="preset"><span class="swatch swatch-never-dark"></span><span><strong>Never fully dark</strong></span></p>
+        <div class="code">
+          <div class="code-bar">Terminal</div>
+          <pre><code>cd ~/Downloads/DellBrightnessBridge
+./install.sh --curve 0:5,0.3:10,0.6:40,1:100 --ignore-manual</code></pre>
+        </div>
+        <p class="preset"><span class="swatch swatch-same"></span><span><strong>Same as your MacBook</strong> (the default)</span></p>
+        <div class="code">
+          <div class="code-bar">Terminal</div>
+          <pre><code>cd ~/Downloads/DellBrightnessBridge
+./install.sh --ignore-manual</code></pre>
+        </div>
+        <p>Each run replaces the previous setting, so try them until both screens look alike.</p>
+        <details>
+          <summary>Make your own setting</summary>
+          <p>A setting is a list of <code>MacBook:Dell</code> pairs, separated by commas, with no spaces. The MacBook number goes from 0 (darkest) to 1 (brightest), and the Dell number is the Dell's brightness from 0 to 100. For example, <code>0:0,0.5:15,1:80</code> gives the Dell 0% when the MacBook is darkest, 15% at half brightness and 80% at full.</p>
+          <p>To find yours, set your MacBook to dim, medium and bright. Each time, adjust the Dell with its own buttons until both screens look alike, and note the pair.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="wrap section" id="questions">
+      <h2>Questions</h2>
+      <div class="prose">
+        <details>
+          <summary>Is it safe?</summary>
+          <p>It runs as your own user: no admin password, no system extension and no change to macOS security settings. It only reads and sets the monitor's brightness. As with any app that controls a monitor this way, on Intel Macs a faulty graphics driver could in rare cases restart the Mac; DellBrightnessBridge waits between requests to prevent that, and nothing would be permanently harmed. The <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/ADVANCED.md#safety">advanced guide</a> has the details.</p>
+        </details>
+        <details>
+          <summary>Will it slow down my Mac?</summary>
+          <p>No. It sleeps until macOS reports a brightness change, updates the Dell, and goes back to sleep. It has no window or menu bar icon to draw, and nothing runs on a timer while it waits.</p>
+        </details>
+        <details>
+          <summary>Do I need Dell Display and Peripheral Manager?</summary>
+          <p>No. If you keep it for other features, turn off its brightness schedule, automatic brightness and sync, or the two will keep overriding each other.</p>
+        </details>
+        <details>
+          <summary>What happens when I close the lid?</summary>
+          <p>The Dell keeps its last brightness. Open the lid and it follows again.</p>
+        </details>
+        <details>
+          <summary>Does it work with my monitor or my Apple silicon Mac?</summary>
+          <p>It has been tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro. Apple silicon support is built in but not yet tested on hardware, and other monitors with DDC/CI may work. If you try one, please <a href="https://github.com/senavirathne/DellBrightnessBridge/issues">share how it went</a>.</p>
+        </details>
+        <details>
+          <summary>How is it different from apps like MonitorControl or Lunar?</summary>
+          <p>Those are menu bar apps with many display controls, and both can sync brightness too. Choose one of them if you want those controls. Choose DellBrightnessBridge if you want only this one job, with as little as possible on your Mac: no interface and nothing to configure. The <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/ADVANCED.md#alternatives-considered">advanced guide</a> compares the options.</p>
+        </details>
+        <details>
+          <summary>How do I check that it's running?</summary>
+          <p>Paste this into Terminal and press <strong>Return</strong>:</p>
+          <div class="code">
+            <div class="code-bar">Terminal</div>
+            <pre><code>launchctl print gui/$(id -u)/com.local.dellbrightnessd | grep state</code></pre>
+          </div>
+          <p>It should say <code>state = running</code>.</p>
+        </details>
+        <details>
+          <summary>How do I update to a new version?</summary>
+          <p>Download the new version and paste the five lines from <a href="#step-4">step 4</a> again. The new version replaces the old one.</p>
+        </details>
+        <details>
+          <summary>Is it really free?</summary>
+          <p>Yes. It's free and open source under the MIT License, with no account and no ads.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <h2>Uninstall</h2>
+      <div class="prose">
+        <p>Paste these two lines into Terminal and press <strong>Return</strong>:</p>
+        <div class="code">
+          <div class="code-bar">Terminal</div>
+          <pre><code>cd ~/Downloads/DellBrightnessBridge
+./uninstall.sh</code></pre>
+        </div>
+        <p>When you see <strong>Uninstalled.</strong>, it's gone. Your Dell keeps its current brightness.</p>
+        <details>
+          <summary>Deleted the DellBrightnessBridge folder?</summary>
+          <p>Paste these two lines instead:</p>
+          <div class="code">
+            <div class="code-bar">Terminal</div>
+            <pre><code>launchctl bootout gui/$(id -u)/com.local.dellbrightnessd
+rm ~/Library/LaunchAgents/com.local.dellbrightnessd.plist ~/.local/bin/dellbrightnessd</code></pre>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <h2>Need help?</h2>
+      <div class="prose">
+        <p>Check the <a href="https://github.com/senavirathne/DellBrightnessBridge#need-help">troubleshooting table</a> in the README, or <a href="https://github.com/senavirathne/DellBrightnessBridge/issues">ask in Issues</a>.</p>
+      </div>
+    </section>
+
+    <section class="wrap closing">
+      <h2>Stop reaching for the monitor buttons</h2>
+      <a class="download" href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.0.0/DellBrightnessBridge.tar.gz"><img src="images/download-button.svg" width="300" height="74" alt="Download DellBrightnessBridge for Mac"></a>
+      <p>Free, about 100 KB, and gone with one paste if it's not for you.</p>
+      <p>If it saves you a few trips to the monitor buttons, give it a ⭐ on <a href="https://github.com/senavirathne/DellBrightnessBridge">GitHub</a> and share it with a colleague who has the same setup.</p>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <p>Curious how it's built, or want to change it? See the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/ADVANCED.md">advanced guide</a>.</p>
+    <p>Open source under the <a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/LICENSE">MIT License</a> (<a href="https://github.com/senavirathne/DellBrightnessBridge/blob/main/THIRD_PARTY_NOTICES.md">third-party notices</a>). DellBrightnessBridge is not affiliated with Dell or Apple. Dell, UltraSharp, Apple, MacBook and macOS are trademarks of their owners.</p>
+    <p class="sign-off">Your Dell, in step with your MacBook.</p>
+  </footer>
+
+  <script>
+    // Every command on this page is pasted into Terminal, so each box gets a Copy button.
+    for (const box of document.querySelectorAll(".code")) {
+      const code = box.querySelector("code");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "copy";
+      button.textContent = "Copy";
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          button.textContent = "Copied";
+        } catch {
+          getSelection().selectAllChildren(code);
+          button.textContent = "Press ⌘C";
+        }
+        setTimeout(() => (button.textContent = "Copy"), 2000);
+      });
+      box.querySelector(".code-bar").append(button);
+    }
+  </script>
+</body>
+</html>
