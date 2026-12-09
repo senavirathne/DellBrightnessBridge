@@ -15,12 +15,25 @@ $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 # PowerShell turns an unquoted curve such as 0:0,1:80 into a list; this joins it back.
 $options = @($args | ForEach-Object { $_ -join ',' })
 
-Unblock-File $source
-$check = & $source @options --check 2>&1
-if ($LASTEXITCODE -ne 0) {  # stops here if the options are wrong
-    $check | ForEach-Object { Write-Host $_ }
-    exit 1
+function Join-Arguments($arguments) {
+    ($arguments | ForEach-Object { '"{0}"' -f $_ }) -join ' '
 }
+
+# Runs the program, waits for it and prints what it says. PowerShell itself doesn't wait for a
+# program without a console window.
+function Invoke-Program($path, $arguments) {
+    $start = New-Object System.Diagnostics.ProcessStartInfo $path, (Join-Arguments $arguments)
+    $start.UseShellExecute = $false
+    $start.RedirectStandardOutput = $true
+    $start.RedirectStandardError = $true
+    $process = [System.Diagnostics.Process]::Start($start)
+    Write-Host ($process.StandardOutput.ReadToEnd() + $process.StandardError.ReadToEnd()).Trim()
+    $process.WaitForExit()
+    $process.ExitCode
+}
+
+Unblock-File $source
+if ((Invoke-Program $source ($options + '--check')) -ne 0) { exit 1 }  # stops here if the options are wrong
 
 $running = Get-Process dellbrightnessd -ErrorAction SilentlyContinue
 if ($running) {
@@ -30,8 +43,7 @@ if ($running) {
 
 New-Item -ItemType Directory -Force $folder | Out-Null
 Copy-Item $source $binary -Force
-$command = (@($binary) + $options | ForEach-Object { '"{0}"' -f $_ }) -join ' '
-Set-ItemProperty $runKey -Name $name -Value $command
+Set-ItemProperty $runKey -Name $name -Value (Join-Arguments (@($binary) + $options))
 
 if ($options) { Start-Process $binary -ArgumentList $options } else { Start-Process $binary }
 Write-Host 'Installed. dellbrightnessd is running now and will start at every sign-in.'

@@ -1,5 +1,5 @@
 //! Status lines, with the local time, in dellbrightnessd.log next to the program, and on standard
-//! output when there is one. The log starts empty at each launch and never passes 1 MB.
+//! output when there is one. The log starts empty at each launch and stays under 40 KB.
 
 use std::fs::{self, OpenOptions};
 use std::io::Write;
@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 use windows::Win32::System::SystemInformation::GetLocalTime;
 
-const LIMIT: u64 = 1_000_000;
+const LIMIT: u64 = 40_000;
 
 /// Empties the log.
 pub fn start() {
