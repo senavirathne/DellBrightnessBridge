@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/images/hero.svg" alt="DellBrightnessBridge: your Dell monitor follows your MacBook's automatic brightness" width="100%">
+  <img src="docs/images/hero.svg" alt="DellBrightnessBridge: the lightweight way to make your Dell monitor follow your MacBook's automatic brightness" width="100%">
 </p>
 
-<h3 align="center">Bright when the sun is out. Dim in the evening. No buttons to press.</h3>
+<h3 align="center">Your Dell follows your MacBook's auto-brightness. That's all it does.</h3>
 
 <p align="center">
-  DellBrightnessBridge makes your Dell monitor follow your MacBook's automatic brightness.<br>
-  It works quietly in the background, so you can stop reaching for the monitor's buttons.
+  About 100 KB to download. No window, no menu bar icon, nothing to configure.<br>
+  It sleeps in the background and wakes only when your MacBook's brightness changes.
 </p>
 
 <p align="center">
@@ -63,15 +63,18 @@ To go back, use `./install.sh --ignore-manual` instead. Each run replaces all pr
 
 </details>
 
-## Why you'll love it
+## Lightweight and simple
 
-- ☀️ **Uses Apple's own auto-brightness.** There's no second set of rules to tune. Your Dell simply follows your MacBook.
+It does one job, so it stays small.
+
+- 🍃 **Light.** About 100 KB to download and under 400 KB on your Mac. It sleeps until the brightness changes, so it uses next to no processing power.
 - 👻 **Invisible.** No window, no menu bar icon, no Dock icon. It starts by itself when you log in.
-- 🍃 **Light.** It sleeps until the brightness changes, so it uses next to no processing power.
+- ☀️ **Nothing to configure.** It follows Apple's own auto-brightness, so there's no second set of rules to tune. One optional setting adjusts the Dell if it looks brighter or dimmer than your MacBook.
+- 🧹 **Easy to add and remove.** It installs two files in your home folder and needs no admin password. One paste in Terminal removes both.
 - 🖥️ **No Dell software needed.** It talks to the monitor through the display cable, using the monitor's built-in control channel (DDC/CI).
 - 🛡️ **Gentle on your monitor.** It skips repeated values and limits how often it changes the monitor's settings.
 - 💻 **One download for Intel and Apple silicon Macs** running macOS 12 or later.
-- 💚 **Free and open source.** Anyone can read every line.
+- 💚 **Free and open source.** About 540 lines of Swift with no third-party libraries, so anyone can read every line.
 
 ## What you need
 
@@ -200,7 +203,7 @@ It runs as your own user: no admin password, no system extension and no change t
 <details>
 <summary><b>Will it slow down my Mac?</b></summary>
 
-No. It waits for macOS to report a brightness change and does nothing in between.
+No. It sleeps until macOS reports a brightness change, updates the Dell, and goes back to sleep. It has no window or menu bar icon to draw, and nothing runs on a timer while it waits.
 
 </details>
 
@@ -228,7 +231,7 @@ It has been tested with a Dell UltraSharp U2723QE on an Intel MacBook Pro. Apple
 <details>
 <summary><b>How is it different from apps like MonitorControl or Lunar?</b></summary>
 
-Those are menu bar apps with many display controls, and both can sync brightness too. DellBrightnessBridge does one job and stays out of sight: your Dell follows macOS's own automatic brightness. The [advanced guide](ADVANCED.md#alternatives-considered) compares the options.
+Those are menu bar apps with many display controls, and both can sync brightness too. Choose one of them if you want those controls. Choose DellBrightnessBridge if you want only this one job, with as little as possible on your Mac: no interface and nothing to configure. The [advanced guide](ADVANCED.md#alternatives-considered) compares the options.
 
 </details>
 
@@ -303,7 +306,8 @@ rm ~/Library/LaunchAgents/com.local.dellbrightnessd.plist ~/.local/bin/dellbrigh
 </p>
 
 <p align="center">
-  Free for every Mac and Dell user. If it saves you a few trips to the monitor buttons,<br>give it a ⭐ on GitHub and share it with a colleague who has the same setup.
+  Free, about 100 KB, and gone with one paste if it's not for you.<br>
+  If it saves you a few trips to the monitor buttons,<br>give it a ⭐ on GitHub and share it with a colleague who has the same setup.
 </p>
 
 ---
