@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.1.0-beta.1/DellBrightnessBridge-Windows.zip"><img src="docs/images/download-button-windows.svg" alt="Download the DellBrightnessBridge beta for Windows" width="366"></a>
+  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/1.1.0-beta.1/DellBrightnessBridge-Windows.zip"><img src="docs/images/download-button-windows.svg" alt="Download the DellBrightnessBridge beta for Windows" width="366"></a>
 </p>
 
 <p align="center">
@@ -74,7 +74,7 @@ It takes about three minutes. One step uses PowerShell, but you only copy and pa
 
 ### 1. Download
 
-**[Download the DellBrightnessBridge beta for Windows (1.1.0-beta.1)](https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.1.0-beta.1/DellBrightnessBridge-Windows.zip)**. It's free. Your PC saves **DellBrightnessBridge-Windows.zip** in your **Downloads** folder.
+**[Download the DellBrightnessBridge beta for Windows (1.1.0-beta.1)](https://github.com/senavirathne/DellBrightnessBridge/releases/download/1.1.0-beta.1/DellBrightnessBridge-Windows.zip)**. It's free. Your PC saves **DellBrightnessBridge-Windows.zip** in your **Downloads** folder.
 
 ### 2. Check your Dell's settings
 
@@ -286,7 +286,7 @@ Remove-Item $env:LOCALAPPDATA\Programs\DellBrightnessBridge -Recurse
 <h2 align="center">Stop reaching for the monitor buttons</h2>
 
 <p align="center">
-  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/v1.1.0-beta.1/DellBrightnessBridge-Windows.zip"><img src="docs/images/download-button-windows.svg" alt="Download the DellBrightnessBridge beta for Windows" width="366"></a>
+  <a href="https://github.com/senavirathne/DellBrightnessBridge/releases/download/1.1.0-beta.1/DellBrightnessBridge-Windows.zip"><img src="docs/images/download-button-windows.svg" alt="Download the DellBrightnessBridge beta for Windows" width="366"></a>
 </p>
 
 <p align="center">
